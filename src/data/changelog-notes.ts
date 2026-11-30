@@ -21,6 +21,24 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20781.1042": {
+    lines: [
+      ["changed", "Action needed: update Antgrid on every machine whose sessions message each other, then restart any agent session that was already running so it gets the new message tools. Updating clears past session messages once, and a machine on an earlier version can't leave this one a mailbox message."],
+      ["changed", "Messages between your sessions now reach the agent by themselves: straight away if it's idle, otherwise when its turn ends. Before, a message could wait in a mailbox until the agent checked. If the session it's for is stopped on another machine, Antgrid starts it first, when that machine's “Reachable by agents” and your machine's “Orchestrator: may drive other machines” are on."],
+      ["changed", "The Messages item is gone from a session's menu, so the app no longer shows what sessions sent each other. Agents can still read the history of their own threads."],
+      ["new", "In a terminal on another machine, you can now paste files you copied in File Explorer or Finder. Antgrid uploads each one, up to 20 MB, to that machine and types its path without pressing Enter. Folders aren't supported."],
+      ["changed", "If the computer you pick has no coding agent, the New Session page now says so and shows how to install one, then lets you check again. It used to switch quietly to a custom command, which is now under Advanced. The first-run checklist asks you to set up a coding agent instead of arming Handler."],
+      ["fixed", "Pasting several lines into a terminal session, such as Claude Code, could cut the text short. The whole paste now arrives in one piece."],
+      ["fixed", "Antgrid's bridge left a 492 KB file in your temp folder every run, adding up to gigabytes. It no longer does; old ones aren't removed."],
+      ["fixed", "Windows: a browser preview hidden behind another tab kept rendering and used CPU. It now pauses while hidden and keeps its page."],
+      ["fixed", "Mistral Vibe 3: forking a session carried none of its conversation. Forks now include it, compaction summaries too."],
+      ["fixed", "Mistral Vibe: a session was renamed each time Vibe changed state, picking up markers such as “>>” or “Task Complete”. Its name now stays put."],
+      ["fixed", "OpenCode 2: chat sessions listed none of OpenCode's own commands, and from 2.2.7 no modes either. Both show now."],
+      ["fixed", "OpenCode 2: after a compaction, Handler and session naming missed the recent turns OpenCode kept. They now read them."],
+      ["fixed", "OpenCode 2.2.7 and later: session naming used your default model instead of a small one from the same provider. It uses the small one again."],
+    ],
+  },
+
   "v1.20768.1041": {
     lines: [
       ["new", "You can now open Memory on your phone, and manage any of your machines' Memory from any device, as you already could with Scheduler: pick the machine in the Memory screen's header. That machine has to be online with remote access on, and its memory still stays on it."],
