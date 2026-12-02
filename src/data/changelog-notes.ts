@@ -21,6 +21,18 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20787.1043": {
+    lines: [
+      ["changed", "Gmail addresses no longer get an emailed sign-in link or email sign-up. Choose Google on the sign-in screen instead, and an existing account with that address links to it the first time."],
+      ["changed", "If your email address or its domain can't receive mail, sign-in now says so straight away instead of sending a link that never arrives."],
+      ["fixed", "Remote sessions could stay disconnected after a long network outage until you restarted Antgrid. Both ends now keep retrying, and pull-to-refresh starts a fresh connection."],
+      ["fixed", "Tamil, Hindi, Bengali and other Indic text in a terminal was squashed and pushed the text after it out of place. It now fits its own columns."],
+      ["fixed", "OpenCode 2.4: chat sessions listed no models and missed commands added by plugins. Both show now."],
+      ["fixed", "OpenCode 2.4: session naming used your default model instead of a small one from the same provider. It uses the small one again."],
+      ["changed", "Known issue: Claude Code counts some Indic vowel signs as taking no space, so its rows of Indic text can drift out of line until the screen redraws."],
+    ],
+  },
+
   "v1.20781.1042": {
     lines: [
       ["changed", "Action needed: update Antgrid on every machine whose sessions message each other, then restart any agent session that was already running so it gets the new message tools. Updating clears past session messages once, and a machine on an earlier version can't leave this one a mailbox message."],
