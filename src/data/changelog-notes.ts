@@ -21,6 +21,22 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20795.1045": {
+    title: "A new look",
+    lines: [
+      ["changed", "The desktop app has a new look. Every screen, from the projects drawer to chat, the terminal and App Settings, now follows one design system based on IBM's Carbon."],
+      ["security", "Kimi 2.9: a prompt queued while a session started, such as a Handler reply, could be typed into Kimi's renamed “Trust this project?” dialog and trust the project. It now waits until you've answered the dialog yourself. Affected: v1.20787.1043 and earlier, with Kimi 2.9 or later."],
+      ["changed", "If your project's antgrid.yaml has workspace setup steps, a new isolated session's agent now starts alongside setup instead of waiting for it to finish. Set startAgent: afterSetup there to keep it waiting."],
+      ["fixed", "Windows: Indic text in a terminal, such as Tamil in Claude Code, lost characters and spaces or split words. Terminal output now arrives unchanged."],
+      ["fixed", "Codex on Windows: prompts from Handler or other sessions, and a new session's opening prompt, sat unsent in Codex's input box. They're sent now."],
+      ["fixed", "Codex on Windows: a prompt sent as a session started could pick the Administrator option on Codex's sandbox setup screen. It now waits for you."],
+      ["fixed", "Claude Code: pressing Esc at a question or permission prompt left the session marked “needs you”. It now clears."],
+      ["fixed", "Kilo: session naming and Handler used the settings of the folder the bridge was started in, not your project's. They now use your project's."],
+      ["fixed", "OpenCode 2: a fork into another agent didn't say where a cut-short shell result's full output was saved. It now points to the file."],
+      ["fixed", "A lapsed sign-in told you to check your plan, which was never the cause. It now says to retry, or sign out and back in."],
+    ],
+  },
+
   "v1.20787.1043": {
     lines: [
       ["changed", "Gmail addresses no longer get an emailed sign-in link or email sign-up. Choose Google on the sign-in screen instead, and an existing account with that address links to it the first time."],
