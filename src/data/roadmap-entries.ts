@@ -46,6 +46,15 @@ export const ROADMAP: readonly RoadmapEntry[] = [
     updatedAt: "2026-10-05",
   },
   {
+    id: "project-lead",
+    title: "Project Lead",
+    description: "Talk to one planning agent per project that runs other agents for you, checks their work and merges what passes.",
+    area: "Projects & tasks",
+    status: "now",
+    update: "Building. You'll be able to give a project's Lead a task, approve anything it holds back and see what's proven before it's merged, from your desktop or your phone. It works end to end with test agents and hasn't yet been tried with real Claude Code and Codex sessions.",
+    updatedAt: "2026-12-13",
+  },
+  {
     id: "voice-input",
     title: "Voice input",
     description: "Dictate instructions to agents.",
