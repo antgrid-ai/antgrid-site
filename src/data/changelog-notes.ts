@@ -21,6 +21,25 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20800.1047": {
+    title: "Projects first",
+    lines: [
+      ["changed", "The desktop sidebar now starts from your projects. Sessions are grouped by date or by project, where a repository on several machines shows once, and sessions waiting on you sit on top under Needs you. The Recent tab is gone, and a machine menu picks which machines show."],
+      ["changed", "On desktop, New Session puts the prompt in the middle, above a line that reads as a sentence: project, machine, branch and whether it gets its own worktree. Click any part to change it."],
+      ["changed", "Appearance in App Settings now offers Carbon's White, Gray 10, Gray 90 and Gray 100 themes, or System, and six accent colours. The terminal follows the theme too. The old presets are gone: a light one becomes White and a dark one Gray 100."],
+      ["changed", "On desktop, App Settings opens as a dialog over the screen you were on, with a search field and a list of sections. Terminals behind it stay connected."],
+      ["changed", "The Git tab has one main button that follows what's next, such as Commit, Push or Publish branch, with Pull and the rest in its menu. History shows one line per commit and marks the ones you haven't pushed."],
+      ["changed", "Remote in the title bar is now a button with a green dot while remote access is on. A remote session's machine name follows the session title, and the branch has moved to the session's ⋮ menu."],
+      ["changed", "The Memory screen lists memories by title and opens each one as a document, its summary leading and its body rendered as Markdown. An image in a memory isn't loaded when you view it; it shows as a chip instead."],
+      ["fixed", "When a machine took a few seconds to connect, chat, Scheduler and Memory showed an error with Retry. They now say they're connecting and wait."],
+      ["changed", "In chat, a long session now opens on its latest 30 turns. Load earlier messages at the top brings in the rest."],
+      ["fixed", "The Git tab could go stale and miss commits or pushes made in a terminal. It now refreshes when the repository changes."],
+      ["changed", "Antgrid now fetches only for the project you're looking at, every three minutes while its Git tab is open, instead of for every project you'd opened."],
+      ["fixed", "A failed background fetch could leave hundreds of megabytes of temporary pack files in a repository. They're now removed, and leftovers over a day old go at the next fetch."],
+      ["fixed", "Tamil and other Indic words in a terminal still looked squeezed. They can now use part of the blank cell after them."],
+    ],
+  },
+
   "v1.20795.1045": {
     title: "A new look",
     lines: [
