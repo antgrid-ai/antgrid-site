@@ -38,12 +38,12 @@ export const ROADMAP: readonly RoadmapEntry[] = [
   },
   {
     id: "tasks",
-    title: "Tasks",
-    description: "Manage tasks across projects and launch work from connected repositories.",
+    title: "Backlog",
+    description: "Give a project's Lead a list of tasks; it orders them, asks what it needs and works through them.",
     area: "Projects & tasks",
     status: "now",
-    update: "Building. You'll be able to move between tasks across all your projects and start work from a connected repository.",
-    updatedAt: "2026-10-05",
+    update: "Building as part of the Project Lead. You'll be able to approve a whole plan with one OK, reorder or drop items, and let the Lead keep going through them until something needs you.",
+    updatedAt: "2026-12-14",
   },
   {
     id: "project-lead",
