@@ -4,7 +4,7 @@
 import type { RoadmapEntry } from "./roadmap";
 
 // Review dates record an editorial check, never a build timestamp.
-export const LAST_REVIEWED = "2026-11-10";
+export const LAST_REVIEWED = "2026-12-15";
 
 export const ROADMAP: readonly RoadmapEntry[] = [
   {
@@ -38,12 +38,21 @@ export const ROADMAP: readonly RoadmapEntry[] = [
   },
   {
     id: "tasks",
-    title: "Tasks",
-    description: "Manage tasks across projects and launch work from connected repositories.",
+    title: "Backlog",
+    description: "Give a project's Lead a list of tasks; it orders them, asks what it needs and works through them.",
     area: "Projects & tasks",
     status: "now",
-    update: "Building. You'll be able to move between tasks across all your projects and start work from a connected repository.",
-    updatedAt: "2026-10-05",
+    update: "Building as part of the Project Lead. You'll be able to approve a whole plan with one OK, reorder or drop items, and let the Lead keep going through them until something needs you.",
+    updatedAt: "2026-12-14",
+  },
+  {
+    id: "project-lead",
+    title: "Project Lead",
+    description: "Talk to one planning agent per project that runs other agents for you, checks their work and merges what passes.",
+    area: "Projects & tasks",
+    status: "now",
+    update: "Building. You'll be able to give a project's Lead a task, approve anything it holds back and see what's proven before it's merged, from your desktop or your phone. It works end to end with test agents and hasn't yet been tried with real Claude Code and Codex sessions.",
+    updatedAt: "2026-12-13",
   },
   {
     id: "voice-input",
