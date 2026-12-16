@@ -21,6 +21,23 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20802.1048": {
+    title: "Clearer chat",
+    lines: [
+      ["new", "New Session now lets you pick the model and effort for a chat session before it starts. They open on the last ones you used with that agent on that machine. They appear once that machine has run a chat session with that agent, and are hidden in a narrow desktop window."],
+      ["changed", "In Claude Code, Codex and OpenCode chat, tool rows now read as summaries, such as “Read src/app.ts”, and a run of reads and searches folds into one Explored row you can expand. Expanding a shell row shows the full command, with Copy."],
+      ["new", "Claude Code: in chat, when Claude asks several questions at once, they all show in one card, a tab each, with multi-select, option descriptions and previews. You can skip a question, add a note or reply in your own words instead. Before, only the first question showed and Claude never heard about the rest."],
+      ["fixed", "Codex: in chat, approvals for MCP tools such as browser use showed as a box asking for JSON and were declined. They're now Allow or Deny."],
+      ["fixed", "Codex: in chat, a long command in a permission prompt could push Allow and Deny off screen. Now it scrolls and they stay visible."],
+      ["fixed", "New Session could say it couldn't check a connected machine's coding agents, or call the machine offline, while its lists were still loading. It now waits."],
+      ["fixed", "Kimi on Windows: a new session's opening prompt, Handler replies and messages from other sessions sat unsent in Kimi's input box. They're sent now."],
+      ["fixed", "Kimi 2.8.1 and later: a prompt sent as a session started could pick Switch on a Kimi startup screen, changing your model or settings. It now waits for you."],
+      ["fixed", "OpenCode 2.4.6 and later: a paused or ended OpenCode Go subscription showed as a generic agent error. It now shows as Sign-in required."],
+      ["fixed", "Mistral Vibe 3.2.2 and later: continuing a session in another agent dropped the part you'd summarised with /rewind. It's now carried over."],
+      ["fixed", "On Scheduler's Next 24 hours strip, hour labels could cover “now” or run past the edge at some times of day. They no longer do."],
+    ],
+  },
+
   "v1.20800.1047": {
     title: "Projects first",
     lines: [
