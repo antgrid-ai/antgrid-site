@@ -2,7 +2,6 @@
 import { Icon } from "astro-icon/components";
 import Button from "../ui/Button.astro";
 import { links, PLATFORMS, downloadUrlFor } from "../../config";
-import { BETA_FREE, FREE_WORKERS } from "../../data/pricing";
 
 // The same OS-matched button the hero leads with, through the same /download —
 // a closing CTA that ends on a doc link is a page that never asks for the thing
@@ -26,11 +25,7 @@ import { BETA_FREE, FREE_WORKERS } from "../../data/pricing";
 
     <div class="mt-7 grid gap-x-16 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
       <p class="max-w-[34rem] text-lede">
-        {BETA_FREE ? (
-          <>Free during beta, with Handler included. Use your existing repo and agent account.</>
-        ) : (
-          <>Start with encrypted access from your phone, free on {FREE_WORKERS} machine. Handler is included with Pro. <a href={links.pricing} class="underline underline-offset-4">See plans and trial details</a>.</>
-        )}
+        Free and open source, with Handler included. Use your existing repo and agent account.
       </p>
 
       <div class="md:pt-1">
@@ -41,7 +36,7 @@ import { BETA_FREE, FREE_WORKERS } from "../../data/pricing";
             </Button>
           ))}
         </div>
-        <p class="mt-3 max-w-[22rem] text-meta">{BETA_FREE ? "No card required. Your agent provider's usage charges or limits still apply." : "Encrypted access from your phone is included on the free plan."}</p>
+        <p class="mt-3 max-w-[22rem] text-meta">No card required. Your agent provider's usage charges or limits still apply.</p>
       </div>
     </div>
 

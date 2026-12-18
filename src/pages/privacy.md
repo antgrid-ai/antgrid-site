@@ -7,7 +7,7 @@ path: /privacy
 
 # Privacy Policy
 
-**Last updated:** October 5, 2026
+**Last updated:** December 18, 2026
 
 This Privacy Notice for **BHARATH MOHAN** (doing business as **Radha AI Products**) ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use **Antgrid** and our related services ("Services"), including when you:
 
@@ -20,7 +20,7 @@ Radha AI Products is the legal entity behind Antgrid. **Questions or concerns?**
 ## Summary of Key Points
 
 - **End-to-end encrypted.** Communication between your coding agents and your devices is end-to-end encrypted (QUIC with TLS 1.3, between your own authorized devices). When a direct connection is not possible, our relay servers forward encrypted packets they **cannot decrypt** — they never see your source code, terminal output, prompts, or files in readable form. Our relay does authenticate your devices by their identity (see Section 3).
-- **What we process.** Account details (name, email), device identifiers and public keys used for pairing, session information including IP address and browser/device type, and billing status. Payment card data is handled by our payment processors and app stores — not by us.
+- **What we process.** Account details (name, email), device identifiers and public keys used for pairing, session information including IP address and browser/device type.
 - **Privacy-respecting analytics, crash reporting & support.** Anonymous, cookieless usage analytics — self-hosted Umami on our websites and in the app, plus our own first-party backend for the app — and crash/error reports via our self-hosted error tracker. No third-party analytics, advertising, or tracking SDKs, and no third party ever receives your data to use for its own purposes — the only third-party SDK in the app (Sentry) is used purely as transport to our own self-hosted error tracking, and the infrastructure providers listed in Section 7 only carry it on our behalf. No personal information is included; the app's telemetry can be turned off anytime in app settings, and the website's analytics identifies no one to begin with. Zoho SalesIQ is used only when you explicitly open support chat; tracking is disabled, and the widget is not loaded before that action.
 - **AI providers.** Antgrid does not send your code or prompts to AI providers. Your local coding agents (e.g., Claude Code, Codex) do that directly, under your own accounts and API keys.
 - **We do not sell your personal information**, and we do not process sensitive personal information.
@@ -31,15 +31,14 @@ Radha AI Products is the legal entity behind Antgrid. **Questions or concerns?**
 ### Personal information you disclose to us
 
 - **Account information** — name and email address (provided directly or via a third-party sign-in provider).
-- **Billing status** — your plan, subscription state, trial status, and transaction identifiers returned by our payment processors or app stores. **We do not collect or store full payment card numbers; these are handled entirely by our payment processors and the app stores.**
-- **Waitlist email address** — if you join the founding-pricing waitlist from our website or pricing page, we store the email address you submit and the page you submitted it from, so we can tell you when pricing opens. This does not create an account, and the submitting IP address is used only for rate limiting and is never stored on the record.
+- **Waitlist email address** — if you joined our waitlist, we store the email address you submitted and the page you submitted it from, so we can contact you as we said we would when you joined. Sign-up is closed. Joining did not create an account, and the submitting IP address was used only for rate limiting and never stored on the record.
 - **Support conversations** — if you choose to open support chat, we process the messages and attachments you submit. When you are signed in, your name or account identifier and email address are supplied so we can recognize you and retain conversation history across devices. The app passes name and email to the support page in a URL fragment, which is removed after the page reads it and is not sent to our web host.
 
 ### Information collected automatically
 
 When you use the Services, we collect limited technical information necessary to operate and secure them:
 
-- **Device and pairing data** — a device identifier (device UUID), device public keys (a persistent **Ed25519** identity key, and the public key that serves as each device's network endpoint identity) used to authenticate your devices and establish encrypted connections, the device/machine name (derived from your system hostname or set by you), and your subscription tier. While a device is connected, our relay holds these in memory to authenticate it and to tell your other devices that it is online.
+- **Device and pairing data** — a device identifier (device UUID), device public keys (a persistent **Ed25519** identity key, and the public key that serves as each device's network endpoint identity) used to authenticate your devices and establish encrypted connections, the device/machine name (derived from your system hostname or set by you). While a device is connected, our relay holds these in memory to authenticate it and to tell your other devices that it is online.
 - **Session and connection data** — your **IP address** and **browser/device user-agent**. We use these to operate the Services, authenticate sessions, prevent abuse, and enforce rate limits. How long this is retained, and where it is stored, is described in Sections 5 and 7.
 - **Account origins and authentication operations**: we retain the surface, platform, sign-in method, and app version where available for registration and first verified activation, together with attribution quality. Device reports are informational. We also record accepted authentication requests, ownership proof, session issuance, first authenticated use, and email execution or bounce outcomes to operate authentication and identify onboarding failures. These first-party operational records are separate from optional interaction analytics; emails, account identifiers and authentication flow identifiers are never sent to Umami. Historical origins remain unknown without reliable creation evidence.
 - **Sign-in security data** — when you use cross-device (email link) sign-in, we briefly record the requesting IP address and user-agent and include them in the approval email so you can confirm the request is yours.
@@ -55,9 +54,8 @@ Because of our end-to-end encryption, we do **not** have access to, and do **not
 
 - **Provide and operate the Services** — create and authenticate your account, pair your devices, route encrypted traffic, and deliver the features you use.
 - **Determine correct pricing** — we use your IP address to detect your country so we can show the correct price and apply taxes (see Section 6).
-- **Process payments and manage subscriptions** — via our payment processors and app stores (Section 6).
 - **Maintain security** — prevent fraud and abuse, enforce rate limits, and protect the integrity of the relay and your account.
-- **Communicate with you** — send service, security, billing, and support messages.
+- **Communicate with you** — send service, security, and support messages.
 - **Comply with law** — meet legal, tax, and accounting obligations.
 
 ## 3. End-to-End Encryption and the Relay
@@ -94,10 +92,6 @@ We share information only with service providers that help us operate the Servic
 
 | Provider | Purpose | What they receive |
 |---|---|---|
-| **Razorpay** | Payment processing (web) | Payment and billing details |
-| **Paddle** | Payment processing (web, merchant of record) | Payment and billing details |
-| **Apple** | In-app purchases (iOS) | Purchase/subscription data |
-| **Google** | In-app purchases (Android) | Purchase/subscription data |
 | **ipinfo.io** | Geolocation for correct pricing and tax | Your IP address (to return a country code) |
 | **ZeptoMail (Zoho)** | Transactional and sign-in emails | Your email address and message content |
 | **Zoho SalesIQ** | User-initiated customer support chat | Name or account identifier and email when signed in, technical connection data, and the support messages or attachments you submit |
@@ -114,7 +108,7 @@ We keep personal information only for as long as necessary for the purposes set 
 - **Session IP address and user-agent** — for the lifetime of the session; expired and deleted sessions are removed.
 - **Authentication history and sanitized email execution/event metadata**: retained for 30 days. Link expiry ends authorization sooner and does not extend when email delivery retries. Aggregated authentication cohorts, without account links, are retained for 12 months. Registration and first verified activation origins are retained for the account lifetime and removed with account deletion.
 - **Operational logs** (which may contain IP addresses) — retained for up to 30 days, then deleted.
-- **Waitlist email address** — until founding pricing opens and we have contacted you, or until you ask us to remove it, whichever comes first.
+- **Waitlist email address** — until we have contacted you, or until you ask us to remove it, whichever comes first.
 - **Support conversations** — while needed to resolve and follow up on your request, and then according to our support retention settings or until you ask us to delete them where applicable.
 
 When we no longer have a legitimate need to process your information, we delete or anonymize it, or securely isolate it where deletion is not immediately possible (for example, in backups).
@@ -131,9 +125,7 @@ Depending on your location, you may have the right to access, correct, update, o
 
 You can request deletion of your account and associated personal data at any time by emailing [contact@radhaai.com](mailto:contact@radhaai.com) with the subject "Account Deletion Request" from your registered email address. Upon verification, we will delete or anonymize your account data, except where retention is required by law (for example, tax and transaction records). We will action verified deletion requests within 30 days.
 
-To be removed from the founding-pricing waitlist, email us from the address you submitted with the subject "Waitlist Removal" — no account is needed, and we delete the record on verification.
-
-If you purchased through the Apple App Store or Google Play, manage or cancel any active subscription through your store account before requesting deletion, as those subscriptions are managed by the store (see our [Cancellation & Refund Policy](/refunds)).
+To be removed from the waitlist, email us from the address you submitted with the subject "Waitlist Removal" — no account is needed, and we delete the record on verification.
 
 ## 11. India (DPDP Act, 2023) — Grievance Redressal
 

@@ -3,7 +3,6 @@ import { Icon } from "astro-icon/components";
 import Button from "../ui/Button.astro";
 import WorkspaceScene from "../shell/WorkspaceScene.astro";
 import { links, PLATFORMS, downloadUrlFor } from "../../config";
-import { BETA_FREE, OFFER_ACTIVE, YEARLY_OFFER_USD, YEARLY_LIST_USD } from "../../data/pricing";
 
 // One button per desktop build. All three ship and `data-os` (Base.astro)
 // reveals the one the reader can actually install — the same attribute the
@@ -54,36 +53,18 @@ import { BETA_FREE, OFFER_ACTIVE, YEARLY_OFFER_USD, YEARLY_LIST_USD } from "../.
   <div class="glow-hero pointer-events-none" aria-hidden="true"></div>
 
   <div class="relative mx-auto max-w-shell px-6 pt-12 md:pt-16">
-    {/* The beta pill stands alone: it is a status, and the one line of the
-        hero that changes with pricing. The agent roster that used to sit beside
+    {/* The status pill stands alone. The agent roster that used to sit beside
         it lives under the window (Compat.astro), where "does it run mine?" is
-        asked. */}
+        asked. No lozenge: the nav badge already marks the beta a few rows up,
+        and two markers in one viewport read as an announcement repeated. */}
     <div class="mb-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-      {BETA_FREE ? (
-        <a
-          href={links.pricing}
-          class="inline-flex items-center gap-2 rounded-full border border-signaldeep2 bg-signaldeep/40 px-3 py-1 font-mono text-marker text-signal2 transition-colors hover:border-signalbtn hover:text-signal3"
-        >
-          {/* No lozenge on this branch, unlike the offer below: the nav badge
-              already marks the beta a few rows up, and two markers in one
-              viewport read as an announcement repeated rather than a status.
-              This pill carries the value statement instead. */}
-          Free during beta — all Pro features included
-          <Icon name="tabler:arrow-right" width="12" height="12" />
-        </a>
-      ) : OFFER_ACTIVE && (
-        <a
-          href={links.pricing}
-          class="inline-flex items-center gap-2 rounded-full border border-signaldeep2 bg-signaldeep/40 px-3 py-1 font-mono text-marker text-signal2 transition-colors hover:border-signalbtn hover:text-signal3"
-        >
-          {/* Forwards, never as a discount off a struck price — same rule
-              PlanCard.astro states and for the same reason: $99 has never been
-              charged, so "% off" would invent a reference price. */}
-          <span class="rounded-full bg-signalbtn px-1.5 py-px text-pip font-medium text-signalink">Founding</span>
-          Pro ${YEARLY_OFFER_USD} per seat / year — ${YEARLY_LIST_USD} at launch
-          <Icon name="tabler:arrow-right" width="12" height="12" />
-        </a>
-      )}
+      <a
+        href={links.repo}
+        class="inline-flex items-center gap-2 rounded-full border border-signaldeep2 bg-signaldeep/40 px-3 py-1 font-mono text-marker text-signal2 transition-colors hover:border-signalbtn hover:text-signal3"
+      >
+        Free and open source — every feature included
+        <Icon name="tabler:arrow-right" width="12" height="12" />
+      </a>
     </div>
 
     {/* The headline takes the whole shell: at the display cap the first two

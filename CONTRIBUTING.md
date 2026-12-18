@@ -25,8 +25,6 @@ Blog posts follow [BLOG.md](BLOG.md). Changelog notes and roadmap entries follow
 
 ## Contracts no test here catches
 
-- **Pricing** in `src/data/pricing.ts` mirrors the web service's plans in
-  antgrid (`web/src/billing/plans.ts`, `web/src/models/plan.ts`). Change both.
 - **The privacy policy** (`src/pages/privacy.md`) must agree with the iOS
   privacy manifest, `app/ios/Runner/PrivacyInfo.xcprivacy` in antgrid.
 - **The logo files** in `public/logo/` are generated in antgrid; see
