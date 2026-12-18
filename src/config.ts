@@ -1,11 +1,5 @@
 export const SITE_URL = import.meta.env.PUBLIC_SITE_URL ?? "https://antgrid.ai";
 export const APP_URL = import.meta.env.PUBLIC_APP_URL ?? "https://app.antgrid.ai";
-// The web service's API origin. Same deployment as APP_URL today, but declared
-// separately because it is overridden for a different reason: pointing a preview
-// build's waitlist POST at a local web server must not also move sign-in and
-// checkout off production. The site is a static build on another origin, so
-// anything under here is a cross-origin request the web service must allow.
-export const WEB_URL = import.meta.env.PUBLIC_WEB_URL ?? "https://app.antgrid.ai";
 export const SALESIQ_WIDGET_URL =
   import.meta.env.PUBLIC_SALESIQ_WIDGET_URL?.trim() ||
   "https://salesiq.zohopublic.com/widget?wc=siq1b947f921d212e33194fb74467bb4e1d9243576c0c0fc99198af56f9bc127661";
@@ -46,9 +40,8 @@ export const SOURCE_COMMIT = import.meta.env.PUBLIC_SOURCE_COMMIT?.trim() || "HE
 export const links = {
   signIn: `${APP_URL}/login`,
   // Start free lands on the download page, not app sign-in — the desktop app is
-  // the product entry point; billing sign-in stays on links.signIn.
+  // the product entry point; account sign-in stays on links.signIn.
   startFree: "/download",
-  pricing: "/pricing",
   // #handler, not #fleet. Phases.astro sits ABOVE Fleet.astro on the home page,
   // so a "Features" link aimed at the fleet view opened one section PAST the only
   // feature anyone pays for. Anchor hrefs are excluded from the dead-link sweep in
@@ -110,12 +103,7 @@ export const links = {
   privacy: "/privacy",
   terms: "/terms",
   license: "https://github.com/antgrid-ai/antgrid/blob/HEAD/LICENSE.md",
-  refunds: "/refunds",
   company: "https://radhaai.com",
-  // Interest capture for founding pricing. Posted to by the inline script in
-  // WaitlistCta.astro — never rendered as an href, since a GET on it does nothing.
-  waitlist: `${WEB_URL}/api/waitlist`,
-  checkout: (planId: string) => `${APP_URL}/checkout?planId=${planId}`,
 };
 
 // The three desktop builds as one list, because three separate things have to

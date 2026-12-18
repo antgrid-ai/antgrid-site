@@ -86,9 +86,9 @@ test("Escape closes the mobile menu", async ({ page }) => {
 
 test("the nav marks the page the reader is on, and never more than one", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/pricing");
+  await page.goto("/roadmap");
   const nav = page.locator("header nav");
-  await expect(nav.getByRole("link", { name: "Pricing" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Roadmap" })).toHaveAttribute("aria-current", "page");
   // And only ever one. Two marks is the failure a reader is actually misled by:
   // a screen reader announces both as the current page and neither is trusted
   // again.

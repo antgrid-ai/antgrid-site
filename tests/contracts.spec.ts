@@ -36,9 +36,6 @@ const OFFERED = {
 const MOBILE_INVITE = "mailto:contact@radhaai.com?subject=Antgrid%20mobile%20invite";
 const PLAY_STORE = "https://play.google.com/store/apps/details?id=ai.radhaai.antgrid";
 
-// The web service, which is a different origin from this static build.
-const WAITLIST_ORIGIN = "https://app.antgrid.ai";
-
 // Which build this machine is offered, read from the page rather than from the
 // runner: Base.astro sets data-os from the UA before paint, and Playwright's
 // `mobile` project is a Pixel 7 whose UA carries both "Linux" and "Android" —
@@ -139,16 +136,8 @@ test("the download band still reaches every build, by a route that downloads", a
   await expect(band.locator("a.dl-os:visible")).toHaveCount(1);
 });
 
-// The count requirement is pinned to /pricing rather than to every page: the
-// home hero leads with the OS-matched download rather than this label, and
-// /pricing is where a reader decides — the free plan's CTA is the one live exit
-// from the closed paid path. Requiring one on "/" too is satisfied by the nav
-// alone, which is display:none at mobile width, so that guarantee reads wider
-// than it is.
-//
-// Both labels, because the nav says "Download free" and the free plan's card says
-// "Start free" — deliberately different wording for the same destination, so a
-// sweep that knows only one of them silently stops covering the other.
+// Both labels, so a "Start free" added anywhere later is held to the same
+// destination as the nav's "Download free".
 //
 // The destination must be a PATH, never the home page's #download band: a
 // fragment never reaches a server (RFC 9112 §3.2.1), so as /#download the site's
@@ -156,16 +145,13 @@ test("the download band still reaches every build, by a route that downloads", a
 // — no analytics tool can see a click on either. The band still exists; it is
 // just not the address.
 test("the free CTAs route to the download page wherever they appear", async ({ page }) => {
-  for (const path of ["/", "/pricing"]) {
+  for (const path of ["/", "/get-started"]) {
     await page.goto(path);
     const ctas = page.getByRole("link", { name: /^(Start|Download) free/ });
     for (let i = 0; i < (await ctas.count()); i++) {
       await expect(ctas.nth(i)).toHaveAttribute("href", "/download");
     }
   }
-  await page.goto("/pricing");
-  const priced = page.getByRole("link", { name: /^Start free/ });
-  expect(await priced.count(), "/pricing must offer a Start free CTA").toBeGreaterThan(0);
 });
 
 // Scoped to the footer, which is now the only place it is offered — unscoped,
@@ -475,33 +461,12 @@ test("every step on the download page lands on a step of the setup guide", async
   }
 });
 
-test("the paid path stays closed: no checkout links anywhere", async ({ page }) => {
-  for (const path of ["/", "/pricing"]) {
+test("nothing is for sale: no checkout links and no pricing link anywhere", async ({ page }) => {
+  for (const path of ["/", "/download", "/support"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="checkout"]'), `live checkout link on ${path}`).toHaveCount(0);
+    await expect(page.locator('a[href$="/pricing"]'), `pricing link on ${path}`).toHaveCount(0);
   }
-});
-
-test("charging plans capture interest, never a live checkout CTA", async ({ page }) => {
-  await page.goto("/pricing");
-
-  // Any card carrying `comingSoon` (pricing.ts) must swap its checkout link for the
-  // founding-price capture. Asserted by state, not by label — copy is BETA_FREE-gated.
-  const yearlyCard = page.locator("span.font-mono", { hasText: /^Pro$/ }).locator("..").locator("..");
-  const capture = yearlyCard.locator("form[data-waitlist]");
-  await expect(capture).toHaveCount(1);
-  // The address goes to the web service, cross-origin from this static site.
-  await expect(capture).toHaveAttribute("action", `${WAITLIST_ORIGIN}/api/waitlist`);
-  await expect(capture).toHaveAttribute("data-waitlist", "pricing");
-  await expect(yearlyCard.locator("a[href]")).toHaveCount(0);
-  // The capture ships disabled so a scriptless reader is told to email instead; once
-  // the page's script has run nothing in the card may still be inert, or the dead
-  // paid CTA is back under a new name.
-  await expect(yearlyCard.locator("button[disabled]")).toHaveCount(0);
-
-  // The free card is the one plan whose CTA stays live.
-  const freeCard = page.locator("span.font-mono", { hasText: /^Free$/ }).locator("..").locator("..");
-  await expect(freeCard.getByRole("link", { name: /^Start free/ })).toHaveCount(1);
 });
 
 // The filename tracks what the card SAYS (Seo.astro), so a recut renames it —

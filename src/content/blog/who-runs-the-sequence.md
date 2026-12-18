@@ -137,6 +137,6 @@ Adapt the steps and checks to your task and the commands your agent supports. Wa
 
 [Download Antgrid for Windows, macOS or Linux](https://antgrid.ai/download). Handler is included free during the beta, with no card required. The [getting-started guide](https://antgrid.ai/get-started) covers setup.
 
-Handler uses an installed agent CLI to judge the session on your own provider account. Your provider's usage charges or limits still apply. Handler will be a Pro feature once paid plans are live; see the [beta and pricing terms](https://antgrid.ai/pricing).
+Handler uses an installed agent CLI to judge the session on your own provider account. Your provider's usage charges or limits still apply.
 
 We built Handler because the gap between phases kept bringing us back to the desk. Try one bounded handoff, inspect the evidence, and [tell us where its judgement held up or failed](https://antgrid.ai/support). The instruction you gave and the decision Handler made are the most useful things to share.

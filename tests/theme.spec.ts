@@ -48,7 +48,7 @@ test.describe("the footer toggle, on a light OS", () => {
     await expect(meta(page, "light")).toHaveAttribute("media", "not all");
     expect((await context.cookies()).find((c) => c.name === COOKIE)?.value).toBe("dark");
 
-    await page.goto("/pricing");
+    await page.goto("/roadmap");
     await expect(html(page)).toHaveAttribute("data-theme", "dark");
     expect(await bodyBg(page)).toBe(PAGE.dark);
 

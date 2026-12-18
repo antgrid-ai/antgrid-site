@@ -1,6 +1,6 @@
 # antgrid site
 
-The static site at [antgrid.ai](https://antgrid.ai): home, pricing, download,
+The static site at [antgrid.ai](https://antgrid.ai): home, download,
 security, changelog, roadmap and blog. The product lives in
 [antgrid-ai/antgrid](https://github.com/antgrid-ai/antgrid).
 
@@ -24,10 +24,8 @@ security, changelog, roadmap and blog. The product lives in
 - **Blog** — `src/content/blog/`; see [BLOG.md](BLOG.md).
 
 ## Config
-- CTAs point at the web app via PUBLIC_APP_URL (default https://app.antgrid.ai):
-  Start free / Sign in → /login, checkout → /checkout?planId=<id>.
-- Prices/caps live in src/data/pricing.ts — keep in lockstep with antgrid's
-  web/src/billing/plans.ts and web/src/models/plan.ts.
+- Sign in points at the web app via PUBLIC_APP_URL (default https://app.antgrid.ai/login).
+  Download free / Start free → /download.
 
 ## Deploy
 Azure Static Web Apps via .github/workflows/deploy.yml (builds with Bun,

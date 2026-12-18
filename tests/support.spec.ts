@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("custom support launcher is present on every site layout without loading SalesIQ", async ({
   page,
 }) => {
-  for (const path of ["/", "/pricing", "/support", "/missing-page"]) {
+  for (const path of ["/", "/roadmap", "/support", "/missing-page"]) {
     await page.goto(path);
     const launcher = page.getByRole("button", { name: "Chat with support" });
     await expect(launcher).toBeVisible();

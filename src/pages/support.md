@@ -1,13 +1,13 @@
 ---
 layout: ../layouts/Legal.astro
 title: Support — antgrid
-description: Get help with Antgrid — setup, connecting devices, sign-in, subscriptions, and account management.
+description: Get help with Antgrid — setup, connecting devices, sign-in, and account management.
 path: /support
 ---
 
 # Antgrid Support
 
-Help with setup, connecting devices, sign-in, subscriptions, and your account.
+Help with setup, connecting devices, sign-in, and your account.
 
 Need a hand? Email **[contact@radhaai.com](mailto:contact@radhaai.com)** and we'll get back to you, usually within **2 business days**. Please include your account email and, if relevant, the platform you're on (iOS, Android, macOS, Windows, or Linux).
 
@@ -44,19 +44,9 @@ Antgrid supports five sign-in options:
 
 **Didn't get your magic-link email?** Check your spam folder and request a new link from the app. Links are single-use and expire after **10 minutes**.
 
-## Plans and billing
+## Cost
 
-**Antgrid is currently free while in beta** — every feature is included, Handler and phone access alike, on the house. Paid plans activate when the beta ends; the prices on [Pricing](/pricing) are founding prices, below the list price at launch.
-
-Once plans are live: **Antgrid is free on one worker machine**, with end-to-end encrypted **access from your phone**, fleet view and browser preview included. **Pro is billed per seat — one seat per person** — and gives every person up to **10 worker machines** of their own, plus **Handler** to guide your agent through the remaining work and ask you when needed, and priority support. Pro includes a **7-day free trial** and covers up to **5 seats**. Larger teams are **Enterprise**, where SSO, audit logs and IP allowlisting are on the roadmap — email us at [contact@radhaai.com](mailto:contact@radhaai.com). See [Pricing](/pricing) for current details.
-
-**Manage or cancel your subscription:**
-
-- **Apple App Store (iOS):** Apple ID → Subscriptions.
-- **Google Play (Android):** Google Play → Subscriptions.
-- **Purchased on our website:** manage it at [app.antgrid.ai](https://app.antgrid.ai), or email us.
-
-For the full cancellation and refund terms — including the trial and store-specific rules — see our [Cancellation & Refund Policy](/refunds).
+**Antgrid is free and open source.** Every feature is included, Handler and phone access alike, with no card required. Antgrid never sits between you and your model provider, so your provider's usage charges or limits still apply.
 
 ## Troubleshooting
 
@@ -64,7 +54,7 @@ For the full cancellation and refund terms — including the trial and store-spe
 You need a computer running the Antgrid desktop app, signed in to the same account, with a project running. Once that's the case, your sessions and terminal output appear automatically.
 
 **Remote access is blocked.**
-Remote access is free during the beta on every plan, but each computer has a remote-access switch that is **off by default**. Turn it on in Antgrid on that computer — the **Remote** chip in the title bar — to allow your other devices to connect.
+Remote access is free, but each computer has a remote-access switch that is **off by default**. Turn it on in Antgrid on that computer — the **Remote** chip in the title bar — to allow your other devices to connect.
 
 **My computer doesn't show up / "agent offline."**
 Make sure Antgrid is running on the computer, you're signed in to the **same account** on both devices, the project is started, and both devices have a working internet connection.
@@ -78,17 +68,16 @@ All traffic between your agent and your devices is **end-to-end encrypted** (QUI
 
 ## Delete your account and data
 
-You can delete your account yourself at any time: in the app under **Settings → Account → Delete account**, or on the web at [app.antgrid.ai/account](https://app.antgrid.ai/account). Deletion is immediate and cannot be undone. It removes your account, sessions, connected devices and sign-in credentials. Billing records required for tax compliance are kept, detached from your identity.
+You can delete your account yourself at any time: in the app under **Settings → Account → Delete account**, or on the web at [app.antgrid.ai/account](https://app.antgrid.ai/account). Deletion is immediate and cannot be undone. It removes your account, sessions, connected devices and sign-in credentials.
 
-Deletion is blocked while a paid subscription is still set to renew — cancel it first. If you subscribed through the App Store or Google Play, cancel it through that store. If you own a team that still has members, remove them first, or email us to transfer ownership.
+If you own a team that still has members, remove them first, or email us to transfer ownership.
 
-If you can't sign in, email **[contact@radhaai.com](mailto:contact@radhaai.com)** with the subject **"Account Deletion Request"** from your registered email address. We action verified requests within **30 days**, except where retention is required by law (for example, tax records).
+If you can't sign in, email **[contact@radhaai.com](mailto:contact@radhaai.com)** with the subject **"Account Deletion Request"** from your registered email address. We action verified requests within **30 days**, except where retention is required by law.
 
 ## More
 
 - [Privacy Policy](/privacy)
 - [Terms of Use](/terms)
-- [Cancellation & Refund Policy](/refunds)
 
 ## Contact
 

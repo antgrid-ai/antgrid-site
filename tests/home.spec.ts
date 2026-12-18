@@ -23,9 +23,9 @@ test("no horizontal overflow on mobile", async ({ page }) => {
 // the query is inert to a static server. It is the first time a build of the
 // site has proved that its own download URL resolves.
 test("internal links resolve (no dangling hrefs to missing pages)", async ({ page }) => {
-  const removedPages = ["/docs"];
+  const removedPages = ["/docs", "/pricing"];
 
-  for (const startPath of ["/", "/pricing", "/get-started"]) {
+  for (const startPath of ["/", "/support", "/get-started"]) {
     await page.goto(startPath);
     const hrefs = await page.locator("a[href^='/']").evaluateAll((els) =>
       [...new Set(els.map((e) => (e as HTMLAnchorElement).getAttribute("href")!))].filter((h) => !h.startsWith("/#"))
