@@ -49,6 +49,11 @@ as a maintenance build.
   through-line.
 - **Only what shipped.** Nothing that isn't in the released tag: development-only
   work and roadmap items haven't shipped.
+- **A release is the desktop apps.** A tag builds the macOS, Windows and Linux
+  apps. The phone apps go to the stores separately, so leave out a change only
+  the phone app shows until a phone build that has it is out. Changes to
+  Antgrid's web service or relay go live when they're deployed, not with a
+  release, so they aren't release notes either.
 - **Only what's new to the user.** A fix to something that first ships in the
   same release isn't a fix, because nobody had the broken version. Fold what it
   changed into the feature's line or leave it out. The same goes for any bug no
