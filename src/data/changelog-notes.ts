@@ -21,6 +21,19 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20806.1049": {
+    title: "Orchestrator",
+    lines: [
+      ["new", "Each project can now have an orchestrator: a Claude Code or Codex agent you talk to that turns your requests into tasks, starts an agent for each and checks every goal against that agent's report. Open it from Orchestrators in the sidebar. It doesn't change files itself: its agents do the work, including merges and pull requests when you ask."],
+      ["new", "An orchestrator's To-do list takes a file, issues from your tracker through the MCP servers you've set up, or a plan you talk through, and one OK confirms the lot. With keep going on, it starts each item in order as agents free up. It updates your tracker only when you ask."],
+      ["changed", "Handler is gone, replaced by the orchestrator. Its tab and cards no longer show, and a project's leftover Handler files are removed the first time you start its orchestrator."],
+      ["changed", "Chat on desktop is easier to read, with wider margins, larger text, tables that fit the width and your prompt in its own block. A reply's time and token line now shows when you hover over it."],
+      ["new", "In Claude Code, Codex and OpenCode chat, Deny on a permission prompt now asks “What should it do instead?”. Anything you write there goes to the agent with the denial."],
+      ["fixed", "Claude Code: in chat, the context ring could read near 0% after each turn. It now shows how much context the session holds."],
+      ["changed", "Under Remote access, “Orchestrator: may drive other machines” is now called “Agents may drive other machines”. It works as before."],
+    ],
+  },
+
   "v1.20802.1048": {
     title: "Clearer chat",
     lines: [
