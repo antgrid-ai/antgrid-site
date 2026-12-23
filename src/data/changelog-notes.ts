@@ -21,6 +21,32 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20808.1050": {
+    lines: [
+      ["security", "Claude Code: with an orchestrator's Workers set to Default, its agents took the permission mode from your own Claude Code settings, so they could act without asking you if that mode allowed it. Default now asks. Affected: v1.20806.1049."],
+      ["changed", "An orchestrator's done and cancelled tasks now close by themselves after 7 days, or 7 days after your last message about one, and their agents' folders are removed. Pick 1 day, 3 days or Never at the top of the Tasks tab. A folder with uncommitted changes is kept, and so is any branch that hasn't been merged."],
+      ["changed", "An orchestrator's chat now has one bar under it that counts what needs you, what's working and what's waiting. Click it for the new Tasks tab, which groups tasks by state and links to their agents' sessions. Approvals and questions sit above the bar as one card you step through."],
+      ["fixed", "An orchestrator could stall when running tasks needed one with no free slot. A task can now pause until that one is done."],
+      ["new", "In an orchestrator's chat, click the context ring for Compact context or Start fresh. Starting fresh opens a new chat and keeps the tasks, to-dos and decisions, but forgets anything you only talked about."],
+      ["changed", "When you ask an orchestrator for a task in the chat, it can now start it on your words, without a draft for you to approve. A task that works in your own folder still waits for you to start it."],
+      ["changed", "You can now close a cancelled orchestrator task. Before, only finished ones had Close task."],
+      ["new", "Antigravity 1.4, Kimi and Mistral Vibe 3 terminal sessions now report when they start and finish a turn, so their status follows the agent. Antigravity and Vibe also report when they need you."],
+      ["fixed", "Copilot: a session could stay marked as working after its turn ended, until you stopped it. It now clears when the turn ends."],
+      ["fixed", "Claude Code: a question in a terminal session sent you two notifications. It now sends one."],
+      ["fixed", "Claude Code: prompts you typed while a terminal turn was running were missing when you continued the session in another agent. They're now carried over."],
+      ["fixed", "Codex: Antgrid could wrongly decide a working terminal session had stopped reporting its status. It no longer does."],
+      ["fixed", "Codex: in chat, a request to verify it's you showed as raw JSON. It's now a card with Verify and Decline."],
+      ["fixed", "Codex: in chat, an answer Codex had hidden or blocked could still show its original text. It now says Codex hid or blocked it."],
+      ["fixed", "Codex 0.157 and later: terminal sessions opened with a “Running without the shared background server” banner. Antgrid now starts Codex so it doesn't show."],
+      ["fixed", "Mistral Vibe 3.2.5 and later: a session's opening prompt could be lost to Vibe's sign-in screen and open your browser. It now waits."],
+      ["fixed", "Mistral Vibe: an install made with pip's --user option wasn't found. It is now."],
+      ["fixed", "Antigravity: renaming a conversation with F2 in its /resume picker didn't rename the session. It now does, once Antigravity has named the conversation."],
+      ["fixed", "OpenCode 2: a fork into another agent didn't say where some cut-short shell results were saved, such as one very long line. It now does."],
+      ["changed", "On desktop, a pop-up with a button, such as Retry or Update, now stays until you use it or close it. Click anywhere on an agent's notification to open its session."],
+      ["changed", "Scheduler's table now has a Status column that says Running, Needs input or Scheduled, instead of only an icon."],
+    ],
+  },
+
   "v1.20806.1049": {
     title: "Orchestrator",
     lines: [
