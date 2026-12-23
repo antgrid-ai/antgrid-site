@@ -6,6 +6,12 @@ import type { Release } from "./changelog";
 
 export const RELEASES: Release[] = [
   {
+    "version": "v1.20808.1050",
+    "date": "2026-12-21",
+    "url": "https://github.com/antgrid-ai/antgrid/releases/tag/v1.20808.1050",
+    "maintenance": false
+  },
+  {
     "version": "v1.20806.1049",
     "date": "2026-12-19",
     "url": "https://github.com/antgrid-ai/antgrid/releases/tag/v1.20806.1049",
