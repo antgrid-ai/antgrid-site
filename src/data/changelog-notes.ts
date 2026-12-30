@@ -21,6 +21,38 @@ import type { Note } from "./changelog";
  * anywhere.
  */
 export const NOTES: Record<string, Note> = {
+  "v1.20815.1051": {
+    lines: [
+      ["changed", "Action needed: Codex: if your orchestrator runs on Codex, update Codex to 0.145.0 or later, or it won't start. On some models an orchestrator could start Codex subagents that Antgrid didn't show you or ask you about. That's now turned off, which needs the newer Codex."],
+      ["new", "Ask an orchestrator a question that takes some digging and it can start an agent to research it in your own folder, told to change nothing. The task ends as Answered, under Research in the Tasks tab, where Read opens the full answer. A very long answer may be cut."],
+      ["new", "An orchestrator's task can now stop between goals, for your OK or for you to check something. The task shows where, as “Stops here for your OK” or “Stops here to check”, and frees its slot while it waits for you. The agent is told to stop there, not forced to."],
+      ["changed", "An orchestrator's finished tasks now show as Ready for review until you press Mark done, or for 5 days, down from 7. If you'd left it at 7 days, it's now 5. Pick 1 day, 3 days or never at the top of the Tasks tab."],
+      ["new", "When an orchestrator's task is done but its agent's folder was kept, the task's page now says why and where it is, with Remove copy to delete it. Folders with uncommitted changes, or commits that aren't on any branch, are never removed automatically."],
+      ["changed", "An orchestrator's to-dos now sit in the Tasks tab with its tasks, and a switch there shows Decisions. The sidebar lists only open tasks, and once none are open it shows how many are left to review."],
+      ["changed", "An orchestrator's agents with their own copy of the project are now told to check that a request suits it, and to raise doubts with you before they build."],
+      ["changed", "An orchestrator's agent can now squash or amend commits, or delete a branch, when your own words ask for exactly that. Before, it never would."],
+      ["fixed", "Claude Code: an orchestrator could miss an agent's report if a message reached that agent as its turn was ending. Messages now wait."],
+      ["fixed", "When you answered several questions on one card, an orchestrator read only the first answer and asked the rest again. It now gets them all."],
+      ["fixed", "When you dropped or changed a goal, an orchestrator's agent could keep working from the old one. It's now told."],
+      ["fixed", "A terminal could lose its first output, or look like it was still running after a command that ended very quickly. Neither happens now."],
+      ["fixed", "Files, diffs, search results and machine lists could look empty when they'd failed to load. They now say what went wrong."],
+      ["changed", "Revert conversation, Kill terminal and resetting an orchestrator's data now ask you to confirm first."],
+      ["fixed", "Claude Code: chat showed a Revert conversation button that did nothing. It's gone; Codex and OpenCode chats still have it."],
+      ["changed", "When you commit with new files that aren't tracked yet, Cancel now commits nothing, and Commit edits only is a button of its own."],
+      ["changed", "You can now resize panes, rename sessions, crop images and expand command output from the keyboard. Arrow keys move a divider or a crop edge."],
+      ["fixed", "Mistral Vibe 3 on Windows: prompts Antgrid sent, such as messages from other sessions, sat unsent in Vibe's input box. They're sent now."],
+      ["fixed", "Mistral Vibe 3 on Windows: every turn showed a hook warning, and continuing the session in another agent could fail. Neither happens now."],
+      ["fixed", "Claude Code: in chat, prompts you typed while a turn was running disappeared after a reconnect or resume. They now stay."],
+      ["fixed", "Claude Code: a prompt with a pasted image, typed during a running turn, was missing when you continued in another agent. It's now carried over."],
+      ["fixed", "Codex: in chat, a turn ended by Codex's own approval reviewer looked like you'd stopped it. You now see Codex's message and its reasons."],
+      ["fixed", "Codex on Windows: since v1.20808.1050, pressing Esc could show “Hook failed” under the interrupted turn. It no longer does."],
+      ["fixed", "Codex: automatic names for a reverted or forked session ignored its earlier turns. They now take them into account."],
+      ["fixed", "Copilot: stopping a session in the middle of a turn lost that turn from Copilot's history. Copilot now gets to exit cleanly and keep it."],
+      ["fixed", "Kimi 2.10 and later: since v1.20808.1050, a terminal turn was marked finished when one of its subagents finished. It now waits for the turn."],
+      ["fixed", "Kimi 2.10 and later: since v1.20808.1050, a terminal turn that failed on a provider error stayed marked as working. It now shows the error."],
+    ],
+  },
+
   "v1.20808.1050": {
     lines: [
       ["security", "Claude Code: with an orchestrator's Workers set to Default, its agents took the permission mode from your own Claude Code settings, so they could act without asking you if that mode allowed it. Default now asks. Affected: v1.20806.1049."],
