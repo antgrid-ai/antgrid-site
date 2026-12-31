@@ -1,0 +1,409 @@
+---
+import { Icon } from "astro-icon/components";
+import { projector, laptop, tower, server, phone, relay, type P2, type Shape } from "./iso";
+
+// Which devices there are and how they reach each other, drawn. The phone and
+// the laptop stand in front; the machines they work on stand behind; the relay
+// is in the middle, small, because it is what's used when a direct path isn't.
+//
+// Two arrangements of the scene rather than one that scales: shrunk to a phone,
+// the wide one puts its labels under 7px, so below lg the build machine leaves
+// and the rest stand closer together.
+//
+// Labels are HTML over the drawing, not SVG text, so they stay on the type scale
+// whatever size the drawing is. The drawing itself is aria-hidden and the labels
+// and key carry everything it says. Because the labels don't shrink with it,
+// they collide first at 1024px and 360px: look there after moving anything.
+//
+// Machines, sessions and the waiting question are FleetScene's sample data. The
+// band above this one shows the same session in the app; keep the two in step.
+//
+// Colour: amber means a human is needed, as everywhere on this site, and here it
+// marks one session, from its machine to the phone that can answer it. All other
+// lines stay neutral. Solid or dashed says the route, never the colour.
+//
+// Not every pair is joined: all of them would be a tangle, so the key says that
+// any device can use either route.
+//
+// Motion, once, inside 5 seconds of coming into view (WCAG 2.2.2): the question
+// runs to the phone and the reply runs back. Without script, or with reduced
+// motion, the lines simply stand there.
+//
+// Connection claims as on /security: the app dials the bridge directly when it
+// can and through a relay when it cannot, encrypted end to end either way.
+
+interface Machine {
+  key: string;
+  draw: (g: ReturnType<typeof projector>, x: number, y: number, z: number) => Shape[];
+  /** The pad it stands on, in cells. */
+  pad: P2;
+  name: string;
+  os: string;
+  task: string;
+  agent: string;
+  icon: string;
+  waiting?: boolean;
+  note?: string;
+}
+interface Label {
+  at: P2;
+  cls?: string;
+}
+interface Scene {
+  id: string;
+  cls: string;
+  size: P2;
+  unit: number;
+  /** Where each thing stands, in the drawing's own pixels. */
+  spots: Record<string, P2>;
+  labels: Record<string, Label>;
+  /** Length of a pulse, in the same pixels. */
+  pulse: number;
+}
+
+const macbook: Machine = { key: "macbook", draw: laptop, pad: [2.75, 3.65], name: "macbook-pro", os: "macOS", task: "Redesign the cart page", agent: "Claude Code", icon: "simple-icons:claude", waiting: true, note: "Its own session, plus your other machines" };
+const workstation: Machine = { key: "workstation", draw: tower, pad: [2.1, 3.2], name: "studio-workstation", os: "Windows", task: "Add checkout validation", agent: "Codex", icon: "simple-icons:openai" };
+const buildBox: Machine = { key: "buildBox", draw: server, pad: [3.1, 3.1], name: "build-box", os: "Linux", task: "Trace slow checkout queries", agent: "Claude Code", icon: "simple-icons:claude" };
+const machines = [workstation, buildBox, macbook];
+
+const PAD = 0.1;
+
+const scenes: Scene[] = [
+  {
+    id: "wide",
+    cls: "hidden lg:block",
+    size: [1104, 524],
+    unit: 38,
+    // √3 times as wide as it is tall, the grid's own slope, so the relay's four
+    // lines run along the grid while the direct ones run square to the page.
+    spots: { workstation: [275, 166], buildBox: [769, 166], phone: [275, 451], macbook: [769, 451], relay: [522, 308.5] },
+    labels: {
+      workstation: { at: [0, 122], cls: "-translate-y-1/2" },
+      buildBox: { at: [886, 128], cls: "-translate-y-1/2" },
+      phone: { at: [0, 392], cls: "-translate-y-1/2" },
+      macbook: { at: [886, 418], cls: "-translate-y-1/2" },
+      relay: { at: [522, 246], cls: "-translate-x-1/2 -translate-y-full text-center" },
+    },
+    pulse: 34,
+  },
+  {
+    id: "compact",
+    cls: "mx-auto max-w-[26rem] md:max-w-[38rem] lg:hidden",
+    size: [342, 436],
+    unit: 21,
+    spots: { workstation: [50, 92], phone: [50, 282], macbook: [282, 282], relay: [166, 187] },
+    labels: {
+      workstation: { at: [106, 48], cls: "-translate-y-1/2" },
+      phone: { at: [0, 326] },
+      macbook: { at: [150, 326], cls: "md:ml-32" },
+      relay: { at: [202, 156], cls: "-translate-y-1/2 max-w-28 md:max-w-none" },
+    },
+    pulse: 20,
+  },
+];
+
+const drawn = scenes.map((s) => {
+  const g = projector(s.unit);
+  const cast = [
+    ...machines.filter((m) => s.spots[m.key]),
+    { key: "relay", draw: relay, pad: [1.7, 1.7] as P2, waiting: false },
+    { key: "phone", draw: phone, pad: [1.3, 2.9] as P2, waiting: true },
+  ];
+  const line = (a: string, b: string) => `M${s.spots[a].join(" ")}L${s.spots[b].join(" ")}`;
+  const length = (a: string, b: string) => Math.hypot(s.spots[a][0] - s.spots[b][0], s.spots[a][1] - s.spots[b][1]);
+  const has = ([a, b]: string[]) => s.spots[a] && s.spots[b];
+  return {
+    ...s,
+    // The floor's repeat: a cell's corner and its centre.
+    repeat: [g.at([1, -1])[0], s.unit],
+    relayed: ["workstation", "buildBox", "phone", "macbook"].filter((k) => s.spots[k]).map((k) => line("relay", k)),
+    direct: [["workstation", "phone"], ["buildBox", "macbook"]].filter(has).map(([a, b]) => line(a, b)),
+    asking: line("macbook", "phone"),
+    // The question, then the reply; the other sessions report in around them.
+    pulses: [
+      { on: ["macbook", "phone"], after: 0.3, waiting: true },
+      { on: ["phone", "macbook"], after: 2.6, waiting: true },
+      { on: ["workstation", "phone"], after: 1.2 },
+      { on: ["buildBox", "macbook"], after: 1.7 },
+    ].filter((p) => has(p.on)).map((p) => ({ ...p, d: line(p.on[0], p.on[1]), length: length(p.on[0], p.on[1]) })),
+    // Farthest first, so nearer things cover them.
+    things: cast.map((m) => {
+      const at = s.spots[m.key];
+      const [x, y] = g.cell(at);
+      const flat = (list: Shape[], part: string) => list.map((p, i) => ({ ...p, id: `fleetmap-${s.id}-${m.key}-${part}${i}` }));
+      return {
+        key: m.key, waiting: m.waiting, at,
+        shadow: [(m.pad[0] + m.pad[1]) * s.unit * 0.48, (m.pad[0] + m.pad[1]) * s.unit * 0.29],
+        pad: flat(g.slab(x, y, 0, ...m.pad, PAD, 0.45), "pad"),
+        shapes: flat(m.draw(g, x, y, PAD), ""),
+      };
+    }).sort((a, b) => a.at[1] - b.at[1]),
+    pct: ([x, y]: P2) => `left:${((x / s.size[0]) * 100).toFixed(2)}%;top:${((y / s.size[1]) * 100).toFixed(2)}%`,
+  };
+});
+---
+<figure class="fleetmap">
+  {drawn.map((s) => (
+    <div class={s.cls} data-scene={s.id}>
+      <div class="relative">
+        {/* Its own svg because the fade is a CSS mask, which browsers apply to
+            an svg element but not reliably to a group inside one. */}
+        <svg class="floor absolute inset-0 h-full w-full" viewBox={`0 0 ${s.size[0]} ${s.size[1]}`} aria-hidden="true">
+          <pattern id={`fleetmap-${s.id}-floor`} x={-s.repeat[0] / 4} y={-s.repeat[1] / 4} width={s.repeat[0]} height={s.repeat[1]} patternUnits="userSpaceOnUse">
+            {[1, 3].map((n) => <circle class="dot" cx={(s.repeat[0] * n) / 4} cy={(s.repeat[1] * n) / 4} r={s.unit * 0.024} />)}
+          </pattern>
+          <rect width="100%" height="100%" fill={`url(#fleetmap-${s.id}-floor)`} />
+        </svg>
+        <svg class="relative block h-auto w-full overflow-visible" viewBox={`0 0 ${s.size[0]} ${s.size[1]}`} aria-hidden="true">
+          <defs>
+            <radialGradient id={`fleetmap-${s.id}-shadow`}>
+              <stop offset="0.45" class="shade" />
+              <stop offset="1" class="shade out" />
+            </radialGradient>
+            {/* Light on a rounded side: one tone, a turn at the corner, another. */}
+            {s.things.flatMap((t) => [...t.pad, ...t.shapes].filter((p) => p.turn).map((p) => (
+              <linearGradient id={p.id}>
+                <stop offset={p.turn! - 0.09} class:list={["lit", t.waiting && p.id.includes("-pad") && "warm"]} />
+                <stop offset={p.turn! + 0.09} class:list={["dim", t.waiting && p.id.includes("-pad") && "warm"]} />
+              </linearGradient>
+            )))}
+          </defs>
+          {s.things.map((t) => (
+            <ellipse cx={t.at[0]} cy={t.at[1] + s.unit * 0.3} rx={t.shadow[0]} ry={t.shadow[1]} fill={`url(#fleetmap-${s.id}-shadow)`} />
+          ))}
+          {s.relayed.map((d) => <path class="lane relayed" d={d} />)}
+          {s.direct.map((d) => <path class="lane" d={d} />)}
+          <path class="halo" d={s.asking} />
+          <path class="lane waiting" d={s.asking} />
+          {s.pulses.map((p) => (
+            <path
+              class:list={["pulse", p.waiting && "waiting"]}
+              d={p.d}
+              style={`--length:${p.length.toFixed(1)}px;--pulse:${s.pulse}px;--after:${p.after}s`}
+            />
+          ))}
+          {s.things.map((t) => (
+            <g class:list={["thing", t.key, t.waiting && "waiting"]}>
+              <g class="pad">
+                {t.pad.map((p) => <path class={p.c} d={p.d} style={p.turn ? `fill:url(#${p.id})` : undefined} />)}
+              </g>
+              {t.shapes.map((p) => <path class={p.c} d={p.d} style={p.turn ? `fill:url(#${p.id})` : undefined} />)}
+            </g>
+          ))}
+        </svg>
+
+        <div class:list={["absolute", s.labels.phone.cls]} style={s.pct(s.labels.phone.at)}>
+          <p class="text-note font-medium text-ink">Your phone</p>
+          <p class="mt-0.5 flex items-center gap-2 whitespace-nowrap text-meta font-medium text-amber2">
+            <span class="size-2 shrink-0 rounded-full bg-amber max-sm:hidden" aria-hidden="true"></span>1 session needs you
+          </p>
+          <p class="mt-1 max-w-32 text-meta text-muted md:max-w-40">“Keep the old cart page behind a flag?”</p>
+        </div>
+
+        {machines.filter((m) => s.labels[m.key]).map((m) => (
+          <div class:list={["absolute whitespace-nowrap", s.labels[m.key].cls]} style={s.pct(s.labels[m.key].at)}>
+            <p class="flex items-center gap-3">
+              <span class="font-mono text-row text-ink">{m.name}</span>
+              {m.waiting && (
+                <span class="flex items-center gap-1.5 text-meta font-medium text-amber2">
+                  <span class="size-2 shrink-0 rounded-full bg-amber" aria-hidden="true"></span>Needs you
+                </span>
+              )}
+            </p>
+            <p class="text-meta text-muted2">{m.os} · {m.agent}</p>
+            <p class={`mt-1 flex items-center gap-2 text-meta ${m.waiting ? "text-amber2" : "text-muted"}`}>
+              <Icon name={m.icon} class="shrink-0 max-sm:hidden" width="13" height="13" />{m.task}
+            </p>
+            {m.note && <p class="mt-1 max-w-40 text-meta whitespace-normal text-muted">{m.note}</p>}
+          </div>
+        ))}
+
+        <div class:list={["absolute", s.labels.relay.cls]} style={s.pct(s.labels.relay.at)}>
+          <p class="text-note font-medium text-ink">Relay</p>
+          <p class="text-meta text-muted2 md:whitespace-nowrap">Can't read your traffic</p>
+        </div>
+      </div>
+    </div>
+  ))}
+
+  <figcaption class="mt-8 grid gap-x-16 gap-y-5 md:max-lg:mt-0 text-meta leading-relaxed text-muted md:grid-cols-2 lg:mt-10">
+    <div>
+      <ul class="flex flex-col gap-1.5">
+        <li class="flex items-center gap-3">
+          <svg class="shrink-0" width="28" height="2" aria-hidden="true"><path class="lane" d="M1 1H27" /></svg>
+          Direct connection
+        </li>
+        <li class="flex items-center gap-3">
+          <svg class="shrink-0" width="28" height="2" aria-hidden="true"><path class="lane relayed" d="M1 1H27" /></svg>
+          Relay, when a direct connection isn't possible
+        </li>
+      </ul>
+      <p class="mt-1.5 pl-10">Any of your devices can connect either way.</p>
+    </div>
+    <p class="flex gap-3">
+      <Icon name="tabler:lock" class="mt-0.5 shrink-0" width="14" height="14" />
+      <span>
+        Encrypted end to end either way. Both devices dial out, so no inbound port is required.{" "}
+        <a href="/security#relay" class="text-signal2 underline decoration-signaldeep2 underline-offset-4 transition-colors hover:text-signal hover:decoration-signal">What the relay can see</a>
+      </span>
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  // Plays once, when the drawing is actually being looked at.
+  const io = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      io.unobserve(target);
+      target.classList.add("running");
+    }
+  }, { threshold: 0.45 });
+  document.querySelectorAll(".fleetmap [data-scene]").forEach((el) => io.observe(el));
+</script>
+
+<style>
+  .fleetmap {
+    /* Lit from above and to the left: top, then left, then right. */
+    --top: light-dark(#ffffff, #3b3530);
+    --lit: light-dark(#f6f2ec, #2c2723);
+    --dim: light-dark(#e6dfd4, #1d1a17);
+    --outline: light-dark(#8b8279, #7d766e);
+    --route: color-mix(in srgb, var(--color-muted2) 80%, var(--color-page));
+  }
+  .fleetmap path {
+    fill: none;
+    stroke-width: 1;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .floor {
+    mask-image: radial-gradient(50% 50% at 50% 50%, black 35%, transparent);
+  }
+  .dot {
+    fill: light-dark(rgb(0 0 0 / 0.17), rgb(255 255 255 / 0.15));
+  }
+  .shade {
+    stop-color: light-dark(rgb(70 50 25 / 0.12), rgb(0 0 0 / 0.55));
+  }
+  .shade.out {
+    stop-color: light-dark(rgb(70 50 25 / 0), rgb(0 0 0 / 0));
+  }
+  .lit {
+    stop-color: var(--lit);
+  }
+  .dim {
+    stop-color: var(--dim);
+  }
+  .warm {
+    stop-color: var(--color-amberbg2);
+  }
+
+  /* The lines hold 3:1 on page: which route is which is said by them alone. */
+  .fleetmap .lane {
+    stroke: var(--route);
+    stroke-width: 1.75;
+  }
+  .fleetmap .lane.relayed {
+    stroke-width: 1.25;
+    stroke-dasharray: 2 5;
+  }
+  .fleetmap .lane.waiting {
+    stroke: var(--color-amber);
+    stroke-width: 2.5;
+  }
+  .fleetmap .halo {
+    stroke: var(--color-amber);
+    stroke-width: 7;
+    opacity: 0.16;
+  }
+
+  /* A pulse is one dash as long as itself on a line it otherwise leaves empty.
+     It scales with the drawing, since the dash is measured along the line. */
+  .fleetmap .pulse {
+    stroke: var(--color-ink2);
+    stroke-width: calc(var(--pulse) / 7);
+    stroke-dasharray: var(--pulse) calc(var(--length) + var(--pulse));
+    stroke-dashoffset: var(--pulse);
+    vector-effect: none;
+    opacity: 0;
+  }
+  .fleetmap .pulse.waiting {
+    stroke: var(--color-amber);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .fleetmap .running .pulse {
+      animation: fleetmap-pulse 1.9s cubic-bezier(0.45, 0, 0.3, 1) var(--after) 1;
+    }
+  }
+  @keyframes fleetmap-pulse {
+    0% { stroke-dashoffset: var(--pulse); opacity: 1; }
+    100% { stroke-dashoffset: calc(var(--length) * -1); opacity: 1; }
+  }
+
+  /* Opaque, all of them: a machine hides the line and the floor behind it. */
+  .fleetmap :is(.side, .top, .rim, .bezel) {
+    stroke: var(--outline);
+  }
+  .fleetmap .top {
+    fill: var(--top);
+  }
+  .fleetmap .rim {
+    fill: var(--top);
+  }
+  .fleetmap .bezel {
+    fill: var(--dim);
+  }
+  .fleetmap .screen {
+    fill: light-dark(var(--color-panel), var(--color-page));
+  }
+  .fleetmap .inset {
+    fill: light-dark(rgb(90 70 45 / 0.07), rgb(0 0 0 / 0.25));
+    stroke: var(--color-edge-emph);
+  }
+  .fleetmap .keys {
+    fill: light-dark(rgb(90 70 45 / 0.07), rgb(0 0 0 / 0.25));
+  }
+  .fleetmap .detail {
+    stroke: light-dark(var(--color-edge-emph), #5d554d);
+  }
+  .fleetmap .led {
+    fill: var(--color-muted2);
+  }
+  .fleetmap .ask {
+    fill: light-dark(var(--color-amberbg), var(--color-amberbg2));
+    stroke: var(--color-amber);
+  }
+  .fleetmap .askline {
+    stroke: var(--color-amber);
+  }
+  .fleetmap .askfill {
+    fill: var(--color-amber);
+  }
+
+  .fleetmap .pad :is(.side, .top) {
+    stroke: light-dark(var(--color-edge), var(--color-edge-emph));
+  }
+  .fleetmap .pad .top {
+    fill: var(--color-panel);
+  }
+  .fleetmap .waiting .pad :is(.side, .top) {
+    stroke: var(--color-amber);
+  }
+  .fleetmap .waiting .pad .top {
+    fill: var(--color-amberbg);
+  }
+
+  /* The fallback, so quieter than anything it connects. */
+  .fleetmap .relay :is(.side, .top) {
+    stroke: var(--color-edge-emph);
+  }
+  .fleetmap .lock {
+    stroke: var(--color-muted2);
+    stroke-width: 1.5;
+  }
+  .fleetmap .lockfill {
+    fill: var(--color-muted2);
+  }
+</style>

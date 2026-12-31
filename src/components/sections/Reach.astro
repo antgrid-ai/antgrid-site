@@ -1,4 +1,5 @@
 ---
+import FleetMap from "../figures/FleetMap.astro";
 import UseCase from "../ui/UseCase.astro";
 
 const steps = [
@@ -7,34 +8,35 @@ const steps = [
   "Enable remote access on the machine",
 ];
 ---
-{/* Reach, Worktrees and Messaging are one chapter in three entries: the same
-    two columns, text left and record right, every time. Alternating the sides
-    would make three sections out of them; holding the line makes a list. This
-    one opens the chapter, so it carries no rule of its own — the Fleet band
-    above already closes on one. */}
+{/* Reach, Worktrees and Messaging are one chapter. This one opens it, so it
+    gets the full width for the picture the other two assume: which machines
+    there are and how you get to them. Worktrees and Messaging then hold the
+    same two columns, text left and record right. It carries no rule of its own
+    — the Fleet band above already closes on one. */}
 <section id="reach" class="mx-auto max-w-shell px-6 pt-16 md:pt-24">
-  <div class="grid gap-x-16 gap-y-10 md:grid-cols-2">
+  <div class="grid gap-x-16 gap-y-6 md:grid-cols-2">
+    <h2 class="font-display text-title font-bold text-ink">Run agents where your code already is.</h2>
     <div>
-      <h2 class="mb-6 font-display text-title font-bold text-ink">Run agents where your code already is.</h2>
       <p class="mb-6 max-w-xl text-lede text-muted">
         Your agent runs on your machine, with your existing repo, local database and development tools. Connect through antgrid without setting up a VPN or port forwarding.
       </p>
-      <UseCase class="max-w-xl">Away from your desk? Check the session running on your workstation and reply from your phone.</UseCase>
-    </div>
-
-    <div>
-      <p class="mb-3 text-note text-muted2">Connect from your phone</p>
-      {/* Numbered because it is a sequence: the account has to exist on both
-          devices before the switch on one of them means anything. */}
-      <ol class="ledger">
-        {steps.map((step, i) => (
-          <li class="flex items-baseline gap-5 py-3.5 text-note text-ink2">
-            <span class="w-6 shrink-0 font-display text-kicker font-bold text-muted2">{i + 1}</span>
-            <span>{step}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="mt-4 text-meta leading-relaxed text-muted2">Both devices dial out: directly to each other when they can, through a relay that forwards the encrypted packets when they can't. No inbound port required.</p>
+      <UseCase class="max-w-xl">Away from your desk? Check the session running on your laptop and reply from your phone.</UseCase>
     </div>
   </div>
+
+  <div class="mt-12 md:mt-14">
+    <FleetMap />
+  </div>
+
+  <p class="mt-10 mb-3 text-note text-muted2">Connect from your phone</p>
+  {/* Numbered because it is a sequence: the account has to exist on both
+      devices before the switch on one of them means anything. */}
+  <ol class="ledger md:grid md:grid-cols-3 md:gap-x-10">
+    {steps.map((step, i) => (
+      <li class="flex items-baseline gap-5 py-3.5 text-note text-ink2 md:gap-3 md:border-t-0!">
+        <span class="w-6 shrink-0 font-display text-kicker font-bold text-muted2 md:w-auto">{i + 1}</span>
+        <span>{step}</span>
+      </li>
+    ))}
+  </ol>
 </section>

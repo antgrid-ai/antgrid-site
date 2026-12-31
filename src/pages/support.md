@@ -20,7 +20,7 @@ Each project can also have an **orchestrator**: a Claude Code or Codex agent you
 ## Supported platforms
 
 - **Desktop:** macOS, Windows, and Linux
-- **Mobile:** iOS (via TestFlight) and Android (via Google Play internal testing) — public store listings are coming; email us if you'd like access to the mobile beta.
+- **Mobile:** Android, on [Google Play](https://play.google.com/store/apps/details?id=ai.radhaai.antgrid), and iOS, in beta via TestFlight. [Email us](mailto:contact@radhaai.com?subject=Antgrid%20mobile%20invite) for an iOS invite.
 
 You run your coding agents on a desktop/laptop, and monitor or drive them from any of your devices.
 

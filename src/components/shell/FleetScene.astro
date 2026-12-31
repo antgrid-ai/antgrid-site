@@ -14,8 +14,10 @@ import Rail from "./Rail.astro";
 // That is also why `narrow="rail"`: on a phone only one pane fits, and the page
 // without the list would lose the claim.
 //
-// Copied from the app's own render of this screen, sample data included.
-const PB = { code: "PB", host: "prod-box" };
+// Copied from the app's own render of this screen, sample data included, except
+// that its "prod-box" is build-box here: readers took the name to mean agents on
+// a production machine. FleetMap draws these same machines.
+const BB = { code: "BB", host: "build-box" };
 const SW = { code: "SW", host: "studio-workstation" };
 const MP = { code: "MP", host: "macbook-pro" };
 
@@ -34,11 +36,11 @@ const picker = "flex items-center gap-2 whitespace-nowrap";
     page="New session"
     groups={[
       { label: "Today", sessions: [
-        { name: "Trace slow checkout queries", project, status: "working", machine: PB },
+        { name: "Trace slow checkout queries", project, status: "working", machine: BB },
         { name: "Add checkout validation", project, status: "working", machine: SW },
         waiting,
         { name: "Fix flaky cart test", project, status: "done", machine: SW },
-        { name: "Rotate the access logs", project, status: "done", machine: PB },
+        { name: "Rotate the access logs", project, status: "done", machine: BB },
       ]},
       { label: "Yesterday", sessions: [
         { name: "Update the README", project, status: "done", machine: MP },
