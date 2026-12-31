@@ -8,39 +8,21 @@ import CtxTabs from "./CtxTabs.astro";
 // The session, with its evidence open beside it: sidebar, agent, and ONE
 // workspace tab, here Git.
 //
-// The Git tab is itself two columns, the changed files and the open diff, but
-// only from a pane of 600px up; in a narrower one the app lets the diff replace
-// the list and puts a back arrow on it. .appwin-git (global.css) makes the same
-// switch, so both the list and the arrow are in the markup.
+// The app sets the changed files and the open diff side by side only in a pane of
+// 600px or more. In a narrower one, like this, the diff replaces the list and
+// carries a back arrow. Keeping the pane narrow leaves the agent room to read.
 //
 // The diff is the sample project's real one, and every number in the scene is
-// tied to it: 17 added and 2 removed rows below are the `+17 −2` on both the
-// file row and the diff header, `@@ -1,10 +1,25 @@` counts the gutters, and the
-// Git tab's count is the length of `files`.
+// tied to it: 17 added and 2 removed rows below are the `+17 −2` in the diff
+// header, and `@@ -1,10 +1,25 @@` counts the gutters.
 interface Props {
   class?: string;
 }
 const { class: cls = "" } = Astro.props;
 
-type File = { status: "M" | "U"; name: string; dir: string; add: number; del: number; active?: boolean };
-const WORD = { M: "Modified", U: "Untracked" };
-const staged: File[] = [{ status: "M", name: "cart.ts", dir: "src", add: 4, del: 1 }];
-const changes: File[] = [
-  { status: "M", name: "checkout.ts", dir: "src", add: 17, del: 2, active: true },
-  { status: "U", name: "checkout.test.ts", dir: "tests", add: 16, del: 0 },
-];
-const groups = [
-  { label: "Staged", files: staged, actions: ["carbon:subtract"] },
-  { label: "Changes", files: changes, actions: ["carbon:undo", "carbon:add"] },
-];
-const files = [...staged, ...changes];
-const open = files.find((f) => f.active)!;
-
-const history = [
-  { subject: "Add a checkout form", age: "5 h" },
-  { subject: "Show line totals in the cart", age: "1 d" },
-  { subject: "Set up the shop project", age: "2 d" },
-];
+// cart.ts, checkout.ts and checkout.test.ts, the count beside Git.
+const CHANGED_FILES = 3;
+const open = { status: "M", path: "src/checkout.ts", add: 17, del: 2 };
 
 type Line = { old?: number; new?: number; sign?: "+" | "-"; code: string };
 const diff: Line[] = [
@@ -88,7 +70,6 @@ const paint = (code: string) => {
 };
 
 const rowTint = { "+": "bg-ab-diff-add", "-": "bg-ab-diff-del" };
-const letter = { M: "text-ab-mod-ink", U: "text-ab-ok-ink" };
 ---
 <AppWindow panes={3} class={cls}>
   <Rail
@@ -102,89 +83,28 @@ const letter = { M: "text-ab-mod-ink", U: "text-ab-ok-ink" };
   <AgentPane />
 
   <div slot="ctx" class="appwin-ctx min-w-0 flex-col border-l border-ab-line-soft">
-    <CtxTabs active="Git" gitCount={files.length} />
+    <CtxTabs active="Git" gitCount={CHANGED_FILES} />
 
-    <div class="appwin-git flex-1">
-      <div class="appwin-git-list min-w-0 flex-col border-r border-ab-line-soft">
-        <div class="flex h-8 items-center gap-2 px-3 text-ab-text2">
-          <Icon name="carbon:branch" class="shrink-0" width="15" height="15" aria-hidden="true" />
-          <span class="flex-1 truncate font-ab-mono text-meta text-ab-text">checkout</span>
-          <span class="flex items-center gap-1 text-meta">
-            <Icon name="carbon:arrow-up" width="14" height="14" aria-hidden="true" />2<span class="sr-only"> commits to push</span>
-          </span>
-          <Icon name="carbon:renew" class="shrink-0 text-ab-text" width="15" height="15" aria-hidden="true" />
-        </div>
-        <div class="px-3" aria-hidden="true">
-          <div class="text-meta text-ab-text2">Commit message</div>
-          <div class="mt-1.5 h-12 border-b border-ab-line-strong bg-ab-surface"></div>
-          <div class="mt-2 flex h-8 items-center gap-px text-row text-white">
-            <span class="flex h-full flex-1 items-center justify-between bg-ab-btn px-3">Commit <span>{staged.length}</span></span>
-            <span class="grid h-full w-8 place-items-center bg-ab-btn"><Icon name="carbon:chevron-down" width="14" height="14" /></span>
-          </div>
-        </div>
-
-        {groups.map((g) => (
-          <>
-            <div class="mt-2 flex h-8 items-center gap-2 px-3 text-meta text-ab-text2">
-              <Icon name="carbon:chevron-down" class="shrink-0" width="14" height="14" aria-hidden="true" />
-              <span class="font-semibold">{g.label}</span>
-              <span>{g.files.length}</span>
-              <span class="ml-auto flex gap-3 text-ab-text" aria-hidden="true">
-                {g.actions.map((a) => <Icon name={a} width="15" height="15" />)}
-              </span>
-            </div>
-            <ul>
-              {g.files.map((f) => (
-                <li class={`flex h-7 items-center gap-2 px-3 text-row ${f.active ? "bg-ab-selected" : ""}`}>
-                  <span class={`w-3.5 shrink-0 text-center font-ab-mono text-meta font-semibold ${letter[f.status]}`} aria-hidden="true">{f.status}</span>
-                  <span class="sr-only">{WORD[f.status]}</span>
-                  <span class="min-w-0 truncate">{f.name} <span class="text-meta text-ab-text2">{f.dir}</span></span>
-                  <span class="ml-auto shrink-0 font-ab-mono text-marker tracking-tight">
-                    <span class="text-ab-ok-ink">+{f.add}</span>{f.del > 0 && <span class="ml-1 text-ab-err-ink">−{f.del}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </>
-        ))}
-
-        <div class="mt-auto pb-6 pt-4">
-          <div class="flex h-8 items-center gap-2 px-3 text-meta text-ab-text2">
-            <Icon name="carbon:chevron-down" class="shrink-0" width="14" height="14" aria-hidden="true" />
-            <span class="font-semibold">History</span>
-          </div>
-          <ul>
-            {history.map((h) => (
-              <li class="flex h-7 items-center gap-2 pl-[2.125rem] pr-3 text-row">
-                <span class="min-w-0 flex-1 truncate">{h.subject}</span>
-                <span class="shrink-0 text-meta text-ab-text2">{h.age}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div class="min-w-0 flex-1 overflow-hidden">
+      <div class="flex h-9 items-center gap-2 border-b border-ab-line bg-ab-surface px-2.5 font-ab-mono text-meta">
+        <Icon name="carbon:arrow-left" class="shrink-0" width="16" height="16" aria-hidden="true" />
+        <span class="font-semibold text-ab-mod-ink" aria-hidden="true">{open.status}</span>
+        <span class="min-w-0 truncate">{open.path}</span>
+        <span class="ml-auto shrink-0">
+          <span class="text-ab-ok-ink">+{open.add}</span> <span class="text-ab-err-ink">−{open.del}</span>
+        </span>
+        <Icon name="carbon:document" class="ml-1 shrink-0" width="15" height="15" aria-hidden="true" />
       </div>
-
-      <div class="min-w-0 overflow-hidden">
-        <div class="flex h-9 items-center gap-2 border-b border-ab-line bg-ab-surface px-2.5 font-ab-mono text-meta">
-          <Icon name="carbon:arrow-left" class="appwin-git-back shrink-0" width="16" height="16" aria-hidden="true" />
-          <span class={`font-semibold ${letter[open.status]}`} aria-hidden="true">{open.status}</span>
-          <span class="min-w-0 truncate">{open.dir}/{open.name}</span>
-          <span class="ml-auto shrink-0">
-            <span class="text-ab-ok-ink">+{open.add}</span> <span class="text-ab-err-ink">−{open.del}</span>
-          </span>
-          <Icon name="carbon:document" class="ml-1 shrink-0" width="15" height="15" aria-hidden="true" />
-        </div>
-        <div class="font-ab-mono text-marker leading-5 tracking-normal">
-          <div class="whitespace-pre bg-ab-diff-hunk px-2.5 text-ab-syn-key">@@ -1,10 +1,25 @@</div>
-          {diff.map((l) => (
-            <div class={`flex whitespace-pre pl-2 ${l.sign ? rowTint[l.sign] : ""}`}>
-              <span class="w-4 shrink-0 text-right text-ab-text2">{l.old}</span>
-              <span class="w-5 shrink-0 text-right text-ab-text2">{l.new}</span>
-              <span class={`w-5 shrink-0 text-center ${l.sign === "+" ? "text-ab-ok-ink" : "text-ab-err-ink"}`}>{l.sign}</span>
-              <span>{paint(l.code).map((p) => (p.tone ? <span class={p.tone}>{p.text}</span> : p.text))}{" "}</span>
-            </div>
-          ))}
-        </div>
+      <div class="font-ab-mono text-marker leading-5 tracking-normal">
+        <div class="whitespace-pre bg-ab-diff-hunk px-2.5 text-ab-syn-key">@@ -1,10 +1,25 @@</div>
+        {diff.map((l) => (
+          <div class={`flex whitespace-pre pl-2 ${l.sign ? rowTint[l.sign] : ""}`}>
+            <span class="w-4 shrink-0 text-right text-ab-text2">{l.old}</span>
+            <span class="w-5 shrink-0 text-right text-ab-text2">{l.new}</span>
+            <span class={`w-5 shrink-0 text-center ${l.sign === "+" ? "text-ab-ok-ink" : "text-ab-err-ink"}`}>{l.sign}</span>
+            <span>{paint(l.code).map((p) => (p.tone ? <span class={p.tone}>{p.text}</span> : p.text))}{" "}</span>
+          </div>
+        ))}
       </div>
     </div>
   </div>

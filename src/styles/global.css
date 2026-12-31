@@ -602,10 +602,9 @@ html.js .reveal:not(.in) .eb-caret {
 }
 
 /* The window's pane geometry. In CSS rather than utilities because the panes
-   collapse in a specific ORDER as width runs out — the Git tab's file list
-   first, then the workspace, then the sidebar — and that sequence is one
-   decision that belongs in one place, not spread across responsive prefixes on
-   five elements.
+   collapse in a specific ORDER as width runs out — the workspace first, then
+   the sidebar — and that sequence is one decision that belongs in one place,
+   not spread across responsive prefixes on four elements.
 
    Every pane is flex, and set here: a `flex` utility on the element would lose
    to these unlayered rules, and a `block` here would flatten it and take the
@@ -613,8 +612,7 @@ html.js .reveal:not(.in) .eb-caret {
 
    The title bar's two panel icons say which panes are open, so each -on/-off
    pair switches in the same block as the pane it speaks for. */
-.appwin-panes,
-.appwin-git {
+.appwin-panes {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -624,7 +622,6 @@ html.js .reveal:not(.in) .eb-caret {
 }
 .appwin-rail,
 .appwin-ctx,
-.appwin-git-list,
 .appwin-panes--rail .appwin-main,
 .appwin-rail-on,
 .appwin-ctx-on {
@@ -662,23 +659,10 @@ html.js .reveal:not(.in) .eb-caret {
   }
 }
 /* 75rem is where the shell stops growing, so from here the window is always at
-   its full 1104px. Scaled as the scenes are, that puts the workspace at about
-   the 600px from which the app sets the file list and the diff side by side. */
+   its full 1104px and the two-pane scene can afford the wider sidebar. */
 @media (min-width: 75rem) {
-  .appwin-panes {
+  .appwin-panes:not(.appwin-panes--3) {
     grid-template-columns: 17rem minmax(0, 1fr);
-  }
-  .appwin-panes--3 {
-    grid-template-columns: 14rem minmax(0, 1fr) 33.5rem;
-  }
-  .appwin-git {
-    grid-template-columns: 14.5rem minmax(0, 1fr);
-  }
-  .appwin-git-list {
-    display: flex;
-  }
-  .appwin-git-back {
-    display: none;
   }
 }
 
