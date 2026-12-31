@@ -106,7 +106,7 @@ test("footer exposes the source revision used for this site build", async ({
   const revision = process.env.PUBLIC_SOURCE_COMMIT?.trim() || "HEAD";
   await expect(page.getByRole("link", { name: "Exact source" })).toHaveAttribute(
     "href",
-    `https://github.com/antgrid-ai/antgrid/tree/${revision}`,
+    `https://github.com/antgrid-ai/antgrid-site/tree/${revision}`,
   );
 });
 
