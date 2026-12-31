@@ -11,6 +11,9 @@
         "@fontsource-variable/archivo": "^5.3.0",
         "@fontsource-variable/inter": "^5.3.0",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
+        "@fontsource/ibm-plex-mono": "^6.0.2",
+        "@fontsource/ibm-plex-sans": "^6.0.2",
+        "@iconify-json/carbon": "^1.2.30",
         "@iconify-json/simple-icons": "^1.2.94",
         "@iconify-json/tabler": "^1.2.0",
         "astro": "7.3.2",
@@ -182,6 +185,12 @@
     "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.0", "", {}, "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA=="],
 
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.0", "", {}, "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw=="],
+
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.2", "", {}, "sha512-V/9XUpu/iwziyfqqoXkUIaj5ZtlEqXOazKImPg9WSL2vlx4GK1zUhSgnquJuv8S4f+FGAl9YdQCBsa16OR0sig=="],
+
+    "@fontsource/ibm-plex-sans": ["@fontsource/ibm-plex-sans@6.0.2", "", {}, "sha512-7s9OscetDjRxhxnKYTVwxU0tWCOy0vIY+NJITU1eKiPfGSNL/LXChlNDi4woQwtAVj8JH7Rl8B1ZAAWP96csNA=="],
+
+    "@iconify-json/carbon": ["@iconify-json/carbon@1.2.30", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-54GoLfi17qzhbdwOAbYvzpRBz2QNYAekghLyEHv1GpQN/Jmd3c/la8T71109n8lfmyWknPcLi/+OTAIT1VL0IA=="],
 
     "@iconify-json/simple-icons": ["@iconify-json/simple-icons@1.2.94", "", { "dependencies": { "@iconify/types": "*" } }, "sha512-l8UWzVxKaqZd9ABsE/M/9p6NyGkQnmCnOoZyhQmjlXCtY5PuL2rcWxOFk2l9pk7ux3ERMPkTLE4jl6kQpTkwxA=="],
 

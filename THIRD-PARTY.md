@@ -7,9 +7,10 @@ below are what each direct dependency declares.
 
 | Package | Licence | What reaches `dist/` |
 |---|---|---|
-| `@fontsource-variable/archivo`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono` | OFL-1.1 | The font files themselves |
+| `@fontsource-variable/archivo`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` | OFL-1.1 | The font files themselves |
 | `@iconify-json/simple-icons` | CC0-1.0 | Agent brand glyphs, inlined as SVG |
 | `@iconify-json/tabler` | MIT | UI icons, inlined as SVG |
+| `@iconify-json/carbon` | Apache-2.0 | IBM Carbon icons in the drawn app window, inlined as SVG |
 
 CC0 waives copyright but not trademark: the Simple Icons glyphs are
 third-party company and product logos and remain the marks of their owners.

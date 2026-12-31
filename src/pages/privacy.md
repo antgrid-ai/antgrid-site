@@ -7,7 +7,7 @@ path: /privacy
 
 # Privacy Policy
 
-**Last updated:** December 18, 2026
+**Last updated:** December 31, 2026
 
 This Privacy Notice for **BHARATH MOHAN** (doing business as **Radha AI Products**) ("we," "us," or "our") describes how and why we might access, collect, store, use, and/or share ("process") your personal information when you use **Antgrid** and our related services ("Services"), including when you:
 
@@ -62,7 +62,7 @@ Because of our end-to-end encryption, we do **not** have access to, and do **not
 
 All agent-to-app traffic travels over QUIC connections encrypted with TLS 1.3 directly between your own devices, each of which must present an endpoint identity your account has authorized. Encryption keys are generated on your devices, are per-connection, and are never sent to or persisted by us. As a result, **we cannot read the contents of the data you transmit through the Services.**
 
-For full transparency about what our relays *can* see: our central relay authenticates devices using their public keys and tells your other connected devices which of them are online, so it processes device identifiers and public keys. It never carries the content of your sessions. When two of your devices cannot connect directly, a separate forwarding relay passes their encrypted packets along; it sees the two devices' endpoint identities and the size and timing of those packets, never their content. Neither relay queues, buffers, or writes your traffic to disk. Our relays do **not** store your IP address in a database or link it to your account; IP addresses on a relay are held only in memory for the duration of a connection (for rate limiting and packet delivery) and may appear in short-lived operational logs.
+For full transparency about what our relays *can* see: our central relay authenticates devices using their public keys and tells your other connected devices which of them are online, so it processes device identifiers and public keys. It does not carry your sessions. It does carry messages and requests that agents on one of your machines send to another. Those are encrypted so that only the receiving machine can read them; the relay sees which machine sent each one, which machine it is for, a message identifier, whether it was accepted, and its size and timing. When two of your devices cannot connect directly, a separate forwarding relay passes their encrypted packets along; it sees the two devices' endpoint identities and the size and timing of those packets, never their content. Neither relay writes your traffic to disk. Our central relay holds the encrypted messages between your agents in memory until the receiving machine confirms them, for up to 6 hours, and then drops them. Our relays do **not** store your IP address in a database or link it to your account; IP addresses on a relay are held only in memory for the duration of a connection (for rate limiting and packet delivery) and may appear in short-lived operational logs.
 
 ## 4. Analytics, Crash Reporting, and Tracking
 
@@ -80,7 +80,7 @@ The app's telemetry is **on by default** but entirely optional. If you opt out, 
 
 - **Account and session data** (name, email, and your session's IP address and user-agent) is stored in our application database, associated with your account, for security and account management.
 - **Authentication records and email jobs** are stored in our application database. Links expire at their stated deadline; recipients and token-bearing queued messages are encrypted with a dedicated keyring and deleted after provider acceptance or terminal expiry/failure. Authentication-link pages are excluded from analytics, and authentication mail disables open and click tracking.
-- **Relay traffic** is processed in transit only and is end-to-end encrypted; the relay does not maintain a database of your activity.
+- **Relay traffic** is end-to-end encrypted and is never written to disk. It is processed in transit only, except that encrypted messages between your agents may wait in our central relay's memory for up to 6 hours (see Section 3). The relay does not maintain a database of your activity.
 
 ## 6. Artificial Intelligence and Third-Party Coding Agents
 
@@ -107,6 +107,7 @@ We keep personal information only for as long as necessary for the purposes set 
 - **Account information** — for as long as your account is active, and then as required for legal/financial obligations.
 - **Session IP address and user-agent** — for the lifetime of the session; expired and deleted sessions are removed.
 - **Authentication history and sanitized email execution/event metadata**: retained for 30 days. Link expiry ends authorization sooner and does not extend when email delivery retries. Aggregated authentication cohorts, without account links, are retained for 12 months. Registration and first verified activation origins are retained for the account lifetime and removed with account deletion.
+- **Encrypted messages between your agents**: held in our central relay's memory until the receiving machine confirms them, for up to 6 hours.
 - **Operational logs** (which may contain IP addresses) — retained for up to 30 days, then deleted.
 - **Waitlist email address** — until we have contacted you, or until you ask us to remove it, whichever comes first.
 - **Support conversations** — while needed to resolve and follow up on your request, and then according to our support retention settings or until you ask us to delete them where applicable.

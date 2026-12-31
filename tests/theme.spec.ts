@@ -5,7 +5,7 @@ import { test, expect, type Page } from "@playwright/test";
 // sheet: a light-dark() pair that never resolves reads back as the raw string,
 // which is exactly the failure this file exists to catch.
 const PAGE = { light: "rgb(247, 244, 238)", dark: "rgb(19, 17, 16)" };
-const WINDOW = { light: "rgb(245, 245, 245)", dark: "rgb(12, 12, 15)" };
+const WINDOW = { light: "rgb(255, 255, 255)", dark: "rgb(22, 22, 22)" };
 
 const bodyBg = (page: Page) =>
   page.evaluate(() => getComputedStyle(document.body).backgroundColor);

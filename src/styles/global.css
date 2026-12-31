@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* The three faces are declared in astro.config.mjs and emitted by <Font> in
+/* The faces are declared in astro.config.mjs and emitted by <Font> in
    Base.astro — deliberately NOT @import-ed from @fontsource here. Going through
    the Fonts API is what generates the metric-matched fallback @font-face for
    each family, and that is load-bearing: Fontsource ships every face
@@ -42,7 +42,7 @@
   --color-well: light-dark(#ece7de, #0d0c0b);
 
   /* Warm, not zinc. Every value in this ramp has R > G > B: the page is the
-     bench and the app windows (the `ab-` ramp below, zinc-neutral) are the
+     bench and the app windows (the `ab-` ramp below, Carbon's neutral grey) are the
      cool glass objects sitting on it. That temperature gap is what makes a
      window read as the product rather than as another card — with both ramps
      blue-black, as they were, the site had to fake it with borders. */
@@ -97,7 +97,7 @@
      reads as depth on a dark page is a smudge on a light one, and one soft
      enough for light vanishes on dark — so the colour half is a pair here and
      the geometry stays in one place. Keep the light window alpha at or above
-     .22: the hero window's ab-deep is 1.01:1 against light page, and this
+     .22: the hero window's ab-deep is 1.10:1 against light page, and this
      shadow is the only thing giving it an edge. */
   --shadow-window: 0 24px 70px -30px light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.9));
   --shadow-menu: 0 16px 40px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.55));
@@ -176,59 +176,76 @@
   /* ---- App material -----------------------------------------------------
      The APP's palette, carried here so the hand-built app shell reads as the
      product sitting on the page rather than as more page with a border around
-     it. The dark half is `_zincFallback` (app/lib/design/ab_colors.dart), the
-     light half is the `_light` preset (app/lib/design/theme_presets.dart), so
-     the windows invert with the page exactly as the desktop app does.
+     it. The app is IBM Carbon: the light half is its White theme, the dark half
+     Gray 100 (packages/carbon_flutter/lib/src/foundations/colors.g.dart, mapped
+     in app/lib/design/ab_theme.dart), so the windows invert with the page
+     exactly as the desktop app does.
 
-     These are deliberately NOT reconciled with the site ramp above. The app is
-     Zinc-neutral and the site is warm-neutral, and that difference is the only
-     thing doing the work — an app window painted in --color-panel is just a
-     card. Keep every `ab-` token pointing at the Dart value it mirrors; the two
-     drifting apart is silent and shows up as a window that looks almost right.
-     Nothing checks this: when the app's palette changes, update these by hand.
+     These are deliberately NOT reconciled with the site ramp above. Carbon is a
+     neutral grey and the site is warm, and that difference is the only thing
+     doing the work — an app window painted in --color-panel is just a card. Keep
+     every `ab-` token pointing at the Carbon role it mirrors; the two drifting
+     apart is silent and shows up as a window that looks almost right. Nothing
+     checks this: when the app's palette changes, update these by hand.
 
-     The accent is absent on purpose: the app's dark `accent`/`accentHighlight`/
-     `accentMuted` are #db6f4b / #ea997f / #d2542a, byte-identical to the dark
-     --color-signal / signal2 / signalbtn above, and `signalbtn` is the app's
-     accentMuted in the light half too, so the shell uses those. (The light
-     app accent is #bd4b25 where the site's text tier is #b3431f: the site
-     needs 4.5:1 on parchment, the app only on white.) */
-  --color-ab-deepest: light-dark(#fafafa, #09090b);
-  --color-ab-deep: light-dark(#f5f5f5, #0c0c0f);
-  --color-ab-surface: light-dark(#ffffff, #18181b);
-  --color-ab-raised: light-dark(#ffffff, #1f1f23);
-  --color-ab-elevated: light-dark(#ffffff, #27272a);
-  --color-ab-selected: light-dark(#e8e8e8, #2f2f35);
-  --color-ab-line-soft: light-dark(#e8e8e8, #1a1a1f);
-  --color-ab-line: light-dark(#e0e0e0, #27272a);
-  --color-ab-line-strong: light-dark(#bdbdbd, #3f3f46);
-  --color-ab-text: light-dark(#18181b, #e4e4e7);
-  --color-ab-text2: light-dark(#3f3f46, #a1a1aa);
-  /* `mute` and `dim` are the two ramp entries that deliberately DIVERGE from
-     the app (keep them off the app value when re-syncing the ones above).
-     The app's textMuted #71717a and textDisabled #a1a1aa/#52525b run 2.1-4.4:1
-     on these surfaces: legible in a dense native window the reader works in,
-     not on a page they scan once. Both also paint ICONS, so an -ink text tier
-     like the status hues below could not have fixed them. */
-  --color-ab-mute: light-dark(#5a5a62, #95959c);
-  --color-ab-dim: light-dark(#676772, #878793);
-  /* Status tones. `attn` is the app's statusAttention and it means what amber
-     means everywhere else on this site: a human is needed. Nothing else in a
-     scene may take it. The app keeps the same three hues in its light preset
-     (they are dots and tints there), so they are single values. */
-  --color-ab-run: #8fcfae;
-  --color-ab-think: #e2c792;
-  --color-ab-attn: #e5a055;
-  --color-ab-ok: light-dark(#15803d, #22c55e);
-  /* Light half nudged off the app's #dc2626, 4.43:1 on ab-deep -- it carries
-     diff counts, which are data rather than decoration. */
-  --color-ab-err: light-dark(#d62323, #f87171);
-  /* Site-only TEXT tiers for the two status hues that carry words in a scene
-     ("Needs you", "Remote on"): on white, attn is 2.21:1 and run is 1.79:1.
-     Dots, icons and the tinted chips keep the app hue above; only the words
-     take these. */
-  --color-ab-attn-ink: light-dark(#b45309, #e5a055);
-  --color-ab-run-ink: light-dark(#1f7a4d, #8fcfae);
+     The accent is Carbon's blue. No signal token belongs inside a window: the
+     only orange there is the dot in the brand mark.
+
+     Values marked [site] are NOT the app's. The app's own fall under 4.5:1 where
+     the scenes put them: tolerable in a native window the reader works in, not
+     on a page they scan once. Leave them off the app value when re-syncing. */
+  --color-ab-deep: light-dark(#ffffff, #161616);
+  --color-ab-surface: light-dark(#f4f4f4, #262626);
+  /* Carbon's translucent backgroundSelected, flattened over ab-deep. */
+  --color-ab-selected: light-dark(#e8e8e8, #323232);
+  /* Three lines, three jobs: dividers between panes, edges of things standing on
+     ab-surface, and the rule under a field. */
+  --color-ab-line-soft: light-dark(#e0e0e0, #393939);
+  --color-ab-line: light-dark(#c6c6c6, #525252);
+  --color-ab-line-strong: light-dark(#8d8d8d, #6f6f6f);
+  --color-ab-text: light-dark(#161616, #f4f4f4);
+  --color-ab-text2: light-dark(#525252, #c6c6c6);
+  /* Not on ab-selected or a diff tint: 4.10:1 there in the light half. */
+  --color-ab-mute: light-dark(#6f6f6f, #a8a8a8);
+  --color-ab-tag: light-dark(#e0e0e0, #525252);
+  /* Blue: "you can act on this", or "this one is open". The button fill takes a
+     white label in both schemes. */
+  --color-ab-link: light-dark(#0f62fe, #78a9ff);
+  --color-ab-btn: #0f62fe;
+  --color-ab-interactive: light-dark(#0f62fe, #4589ff);
+  --color-ab-focus: light-dark(#0f62fe, #ffffff);
+  /* Session dots. `attn` means what amber means everywhere else on this site: a
+     human is needed, and nothing else in a scene may take it. It is 1.68:1 on
+     white, so it is only ever a dot with the words "Needs you" beside it. */
+  --color-ab-run: light-dark(#0043ce, #4589ff);
+  --color-ab-attn: #f1c21b;
+  --color-ab-ok: light-dark(#24a148, #42be65);
+  --color-ab-idle: light-dark(#6f6f6f, #8d8d8d);
+  /* Git: letters, counts and the diff. The tints are Carbon's success, error and
+     link at 15%, 15% and 8% over ab-deep, flattened. The three inks and the
+     type hue are [site]. */
+  --color-ab-ok-ink: light-dark(#0e6027, #42be65);
+  --color-ab-err-ink: light-dark(#a2191f, #ff8389);
+  --color-ab-mod-ink: light-dark(#7d5d00, #f1c21b);
+  --color-ab-diff-add: light-dark(#def1e4, #1d2f22);
+  --color-ab-diff-del: light-dark(#f9dddf, #381e20);
+  --color-ab-diff-hunk: light-dark(#ecf2ff, #1e2229);
+  --color-ab-syn-key: light-dark(#0043ce, #78a9ff);
+  --color-ab-syn-type: light-dark(#6929c4, #be95ff);
+  --color-ab-syn-num: light-dark(#0043ce, #42be65);
+  /* The terminal: the app's foreground (design/ansi_palette.dart), then what
+     Claude Code itself paints in it, read off the app's own render. */
+  --color-ab-term: light-dark(#1f2124, #cccccc);
+  --color-ab-term-dim: light-dark(#666666, #999999);
+  --color-ab-term-ref: light-dark(#5466f7, #b1b9f9);
+  --color-ab-term-ok: light-dark(#2c7a39, #4eba65);
+  --color-ab-term-prompt: light-dark(#f0f0f0, #373737);
+  --color-ab-term-rule: light-dark(#767676, #888888);
+
+  /* The app's faces, for the window and nothing else. Its terminal is JetBrains
+     Mono, so that part stays on font-mono. */
+  --font-ab-sans: var(--font-plex-sans);
+  --font-ab-mono: var(--font-plex-mono);
 }
 
 /* `light:`/`dark:` variants that honour the override attribute. Tailwind's
@@ -490,9 +507,9 @@ html.js .reveal:not(.in) .eb-caret {
    one. Display lives here rather than on Tailwind `hidden`/`flex` utilities on
    purpose: these rules are unlayered, so they outrank the utilities layer and
    there is no pair of classes that can half-win. Windows is the default, which
-   is what a reader with no JS — or a bot rendering the OG image — gets, and
-   what data-os="linux" falls through to on purpose: the Linux build paints its
-   own caption buttons exactly as the Windows one does. */
+   is what a reader with no JS — or a bot rendering the OG image — gets. Linux
+   gets neither: the desktop's own bar sits above the app's there, and the app
+   draws no buttons in its row. */
 .appwin-mac-lights {
   display: none;
 }
@@ -502,7 +519,8 @@ html.js .reveal:not(.in) .eb-caret {
 [data-os="mac"] .appwin-mac-lights {
   display: flex;
 }
-[data-os="mac"] .appwin-win-controls {
+[data-os="mac"] .appwin-win-controls,
+[data-os="linux"] .appwin-win-controls {
   display: none;
 }
 
@@ -583,50 +601,84 @@ html.js .reveal:not(.in) .eb-caret {
   display: block;
 }
 
-/* The window's pane geometry. In CSS rather than utilities because the three
-   columns collapse in a specific ORDER as width runs out — the context pane
-   first, then the rail — and that sequence is one decision that belongs in one
-   place, not spread across three responsive prefixes on three elements. */
-.appwin-panes {
+/* The window's pane geometry. In CSS rather than utilities because the panes
+   collapse in a specific ORDER as width runs out — the Git tab's file list
+   first, then the workspace, then the sidebar — and that sequence is one
+   decision that belongs in one place, not spread across responsive prefixes on
+   five elements.
+
+   Every pane is flex, and set here: a `flex` utility on the element would lose
+   to these unlayered rules, and a `block` here would flatten it and take the
+   sidebar's bottom pin with it.
+
+   The title bar's two panel icons say which panes are open, so each -on/-off
+   pair switches in the same block as the pane it speaks for. */
+.appwin-panes,
+.appwin-git {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+.appwin-main,
+.appwin-panes--rail .appwin-rail {
+  display: flex;
+}
 .appwin-rail,
-.appwin-ctx {
+.appwin-ctx,
+.appwin-git-list,
+.appwin-panes--rail .appwin-main,
+.appwin-rail-on,
+.appwin-ctx-on {
   display: none;
 }
 @media (min-width: 40rem) {
-  .appwin-panes {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-  }
-  /* flex, not block: Rail.astro's own `flex flex-col` utility class lives in
-     Tailwind's (layered) utilities layer, so this unlayered rule would win the
-     cascade and silently flatten it back to block, taking the footer's
-     `mt-auto` bottom-pin with it. */
-  .appwin-rail {
-    display: flex;
-  }
-}
-/* Only the three-pane variant ever gets the context column back, and only once
-   the agent pane can still hold a terminal line without wrapping it. The
-   context column is sized by its tab strip, not by its content: Preview /
-   Files / Git / Terminals / Handler is the app's full set and all five have to
-   fit on one line, because a wrapped or clipped strip is the one detail that
-   gives a hand-built window away. */
-@media (min-width: 64rem) {
-  .appwin-panes--3 {
-    grid-template-columns: 13rem minmax(0, 1fr) 21rem;
-  }
-  .appwin-panes--3 .appwin-ctx {
+  .appwin-rail-on {
     display: block;
   }
-}
-@media (min-width: 80rem) {
+  .appwin-rail-off {
+    display: none;
+  }
   .appwin-panes {
     grid-template-columns: 14rem minmax(0, 1fr);
   }
+  .appwin-rail,
+  .appwin-panes--rail .appwin-main {
+    display: flex;
+  }
+}
+/* Only the three-pane variant ever gets the workspace column back, and only once
+   the agent pane can still hold a readable terminal line. */
+@media (min-width: 64rem) {
+  .appwin-ctx-on {
+    display: block;
+  }
+  .appwin-ctx-off {
+    display: none;
+  }
   .appwin-panes--3 {
-    grid-template-columns: 14rem minmax(0, 1fr) 24rem;
+    grid-template-columns: 14rem minmax(0, 1fr) 26rem;
+  }
+  .appwin-panes--3 .appwin-ctx {
+    display: flex;
+  }
+}
+/* 75rem is where the shell stops growing, so from here the window is always at
+   its full 1104px. Scaled as the scenes are, that puts the workspace at about
+   the 600px from which the app sets the file list and the diff side by side. */
+@media (min-width: 75rem) {
+  .appwin-panes {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+  .appwin-panes--3 {
+    grid-template-columns: 14rem minmax(0, 1fr) 33.5rem;
+  }
+  .appwin-git {
+    grid-template-columns: 14.5rem minmax(0, 1fr);
+  }
+  .appwin-git-list {
+    display: flex;
+  }
+  .appwin-git-back {
+    display: none;
   }
 }
 
@@ -646,7 +698,7 @@ html.js .reveal:not(.in) .eb-caret {
   width: 0.5em;
   height: 1.05em;
   vertical-align: -0.18em;
-  background: var(--color-signal);
+  background: var(--color-ab-term);
   animation: ab-caret 1.1s steps(2) infinite;
 }
 @keyframes ab-caret {

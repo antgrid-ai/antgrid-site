@@ -4,7 +4,7 @@ import UseCase from "../ui/UseCase.astro";
 const steps = [
   { title: "Install on your machine", body: "Download the desktop app for Windows, macOS or Linux. Open a project on that machine." },
   { title: "Start a session", body: "Run your installed coding agent in antgrid's terminal, using your existing agent account and prompts." },
-  { title: "Hand over when you're ready", body: "Tell Handler what's left, how to proceed and when to ask you. Arm it, then review its next decision." },
+  { title: "Hand over a list", body: "Open Orchestrators in the sidebar and start one for your project. Say what you want done, answer what it asks and review the results." },
 ];
 ---
 <section class="mx-auto max-w-shell px-6 py-16 md:py-24">
@@ -24,5 +24,5 @@ const steps = [
     ))}
   </ol>
 
-  <UseCase class="mt-10 max-w-2xl">For your first run, research and plan a new feature with your agent. Then ask Handler to guide it through implementation, code review, security review and smoke tests, compacting context between steps.</UseCase>
+  <UseCase class="mt-10 max-w-2xl">For your first run, plan a small feature with your agent and save the plan to a file. Then ask the orchestrator to have it built, tested and reviewed, and say where to stop for your OK.</UseCase>
 </section>

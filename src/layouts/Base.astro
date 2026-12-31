@@ -20,7 +20,7 @@ const { title, description, ogImage, ogImageAlt, path, robots, article, rss } = 
 ---
 <html lang="en">
   <head>
-    {/* preload on all three because all three are in the first viewport: Archivo
+    {/* preload on these three because all three are in the first viewport: Archivo
         in the headline, Inter in the lede and nav, mono in the eyebrow, beta pill
         and hero window. Without it a font is not even requested until the
         render-blocking CSS has parsed — HTML, then CSS, then woff2, three serial
@@ -30,6 +30,10 @@ const { title, description, ogImage, ogImageAlt, path, robots, article, rss } = 
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-jetbrains" preload />
+    {/* Declared, never preloaded: only the drawn app window sets them, most pages
+        have none, and an @font-face nothing uses is never fetched. */}
+    <Font cssVariable="--font-plex-sans" />
+    <Font cssVariable="--font-plex-mono" />
     <Seo title={title} description={description} ogImage={ogImage} ogImageAlt={ogImageAlt} path={path} robots={robots} article={article} rss={rss} />
     {/* Two things follow the reader's own OS off this one attribute: the
         mockup's window chrome, because the app's does (Windows paints its own

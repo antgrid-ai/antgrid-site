@@ -1,22 +1,46 @@
 ---
 import { Icon } from "astro-icon/components";
 import AppWindow from "./AppWindow.astro";
-import SessionRail from "./SessionRail.astro";
+import Rail from "./Rail.astro";
 import AgentPane from "./AgentPane.astro";
 import CtxTabs from "./CtxTabs.astro";
 
-// The session, with its evidence open beside it. Three columns, which is all
-// the app ever has: drawer, agent, and ONE context tab — here Git.
+// The session, with its evidence open beside it: sidebar, agent, and ONE
+// workspace tab, here Git.
 //
-// The diff is the sample project's real one (`src/checkout.ts`, +24 -3 inside a
-// +71 -4 changeset), rendered the way the app renders it: hunk header, both
-// gutters, whole-row tint. The earlier version of this scene printed bare +/-
-// lines with no numbers, which is what a diff looks like in a marketing mockup
-// and not what it looks like here.
+// The Git tab is itself two columns, the changed files and the open diff, but
+// only from a pane of 600px up; in a narrower one the app lets the diff replace
+// the list and puts a back arrow on it. .appwin-git (global.css) makes the same
+// switch, so both the list and the arrow are in the markup.
+//
+// The diff is the sample project's real one, and every number in the scene is
+// tied to it: 17 added and 2 removed rows below are the `+17 −2` on both the
+// file row and the diff header, `@@ -1,10 +1,25 @@` counts the gutters, and the
+// Git tab's count is the length of `files`.
 interface Props {
   class?: string;
 }
 const { class: cls = "" } = Astro.props;
+
+type File = { status: "M" | "U"; name: string; dir: string; add: number; del: number; active?: boolean };
+const WORD = { M: "Modified", U: "Untracked" };
+const staged: File[] = [{ status: "M", name: "cart.ts", dir: "src", add: 4, del: 1 }];
+const changes: File[] = [
+  { status: "M", name: "checkout.ts", dir: "src", add: 17, del: 2, active: true },
+  { status: "U", name: "checkout.test.ts", dir: "tests", add: 16, del: 0 },
+];
+const groups = [
+  { label: "Staged", files: staged, actions: ["carbon:subtract"] },
+  { label: "Changes", files: changes, actions: ["carbon:undo", "carbon:add"] },
+];
+const files = [...staged, ...changes];
+const open = files.find((f) => f.active)!;
+
+const history = [
+  { subject: "Add a checkout form", age: "5 h" },
+  { subject: "Show line totals in the cart", age: "1 d" },
+  { subject: "Set up the shop project", age: "2 d" },
+];
 
 type Line = { old?: number; new?: number; sign?: "+" | "-"; code: string };
 const diff: Line[] = [
@@ -28,50 +52,140 @@ const diff: Line[] = [
   { old: 5, new: 5, code: "  email: string;" },
   { new: 6, sign: "+", code: "  couponCode?: string;" },
   { old: 6, new: 7, code: "};" },
+  { old: 7, new: 8, code: "" },
   { new: 9, sign: "+", code: "export class CheckoutError extends Error {" },
   { new: 10, sign: "+", code: "  constructor(readonly field: string, message: string) {" },
+  { new: 11, sign: "+", code: "    super(message);" },
+  { new: 12, sign: "+", code: "  }" },
+  { new: 13, sign: "+", code: "}" },
+  { new: 14, sign: "+", code: "" },
+  { old: 8, new: 15, code: "export function validateCheckout(input: CheckoutInput) {" },
+  { old: 9, sign: "-", code: "  return;" },
+  { new: 16, sign: "+", code: "  if (input.cart.lines.length === 0) {" },
+  { new: 17, sign: "+", code: "    throw new CheckoutError('cart', 'Cart is empty');" },
+  { new: 18, sign: "+", code: "  }" },
+  { new: 19, sign: "+", code: "  if (!input.email.includes('@')) {" },
+  { new: 20, sign: "+", code: "    throw new CheckoutError('email', 'Enter a valid email address');" },
+  { new: 21, sign: "+", code: "  }" },
+  { new: 22, sign: "+", code: "  if (cartTotal(input.cart) <= 0) {" },
+  { new: 23, sign: "+", code: "    throw new CheckoutError('cart', 'Order total must be positive');" },
+  { new: 24, sign: "+", code: "  }" },
+  { old: 10, new: 25, code: "}" },
 ];
 
-const rowTone = (s?: "+" | "-") =>
-  s === "+" ? "bg-ab-ok/10 text-ab-ok" : s === "-" ? "bg-ab-err/10 text-ab-err" : "text-ab-mute";
+// Just enough of a highlighter for the lines above. The app tints the whole row
+// and leaves the code its syntax colours, so the tint alone cannot carry it.
+const SYNTAX = /('[^']*')|\b(import|from|export|type|class|extends|function|readonly|return|if|throw|new)\b|\b(string)\b|\b(\d+)\b/g;
+const TONE = ["text-ab-err-ink", "text-ab-syn-key", "text-ab-syn-type", "text-ab-syn-num"];
+const paint = (code: string) => {
+  const out: { text: string; tone?: string }[] = [];
+  let at = 0;
+  for (const m of code.matchAll(SYNTAX)) {
+    out.push({ text: code.slice(at, m.index) }, { text: m[0], tone: TONE[m.slice(1).findIndex(Boolean)] });
+    at = m.index + m[0].length;
+  }
+  return [...out, { text: code.slice(at) }];
+};
+
+const rowTint = { "+": "bg-ab-diff-add", "-": "bg-ab-diff-del" };
+const letter = { M: "text-ab-mod-ink", U: "text-ab-ok-ink" };
 ---
 <AppWindow panes={3} class={cls}>
-  <SessionRail slot="rail" />
+  <Rail
+    slot="rail"
+    groups={[
+      { label: "Today", sessions: [{ name: "Add checkout validation", project: "demo-shop", status: "done", active: true }] },
+      { label: "Yesterday", sessions: [{ name: "Fix flaky cart test", project: "demo-shop", status: "done" }] },
+    ]}
+  />
 
   <AgentPane />
 
-  <div slot="ctx" class="appwin-ctx min-w-0 border-l border-ab-line">
-    <CtxTabs active="Git" gitCount={3} />
+  <div slot="ctx" class="appwin-ctx min-w-0 flex-col border-l border-ab-line-soft">
+    <CtxTabs active="Git" gitCount={files.length} />
 
-    <div class="flex h-8 items-center gap-2 border-b border-ab-line px-2.5">
-      <Icon name="tabler:arrow-left" class="shrink-0 text-ab-dim" width="12" height="12" aria-hidden="true" />
-      <span class="text-meta text-ab-text2">Changes</span>
-      <span class="font-mono text-pip text-ab-ok">+71</span>
-      <span class="font-mono text-pip text-ab-err">-4</span>
-      <span class="flex-1"></span>
-      <span class="flex shrink-0 items-center gap-1 rounded border border-ab-line-strong bg-ab-elevated px-1.5 py-0.5 text-pip text-ab-text2">
-        <Icon name="tabler:git-commit" width="10" height="10" aria-hidden="true" />
-        Commit (1)
-      </span>
-    </div>
-
-    <div class="flex items-center gap-2 px-2.5 py-2">
-      <span class="shrink-0 font-mono text-pip text-ab-attn-ink">M</span>
-      <span class="min-w-0 truncate font-mono text-marker text-ab-text">src/checkout.ts</span>
-      <span class="ml-auto shrink-0 font-mono text-pip text-ab-ok">+24</span>
-      <span class="shrink-0 font-mono text-pip text-ab-err">-3</span>
-    </div>
-
-    <div class="overflow-x-auto border-t border-ab-line bg-ab-deepest font-mono text-pip leading-[1.75]">
-      <div class="px-2.5 py-1 text-ab-dim">@@ -1,10 +1,24 @@</div>
-      {diff.map((l) => (
-        <div class={`flex whitespace-pre px-1 ${rowTone(l.sign)}`}>
-          <span class="w-6 shrink-0 text-right text-ab-dim">{l.old ?? ""}</span>
-          <span class="w-6 shrink-0 text-right text-ab-dim">{l.new ?? ""}</span>
-          <span class="w-3 shrink-0 text-center">{l.sign ?? ""}</span>
-          <span>{l.code}</span>
+    <div class="appwin-git flex-1">
+      <div class="appwin-git-list min-w-0 flex-col border-r border-ab-line-soft">
+        <div class="flex h-8 items-center gap-2 px-3 text-ab-text2">
+          <Icon name="carbon:branch" class="shrink-0" width="15" height="15" aria-hidden="true" />
+          <span class="flex-1 truncate font-ab-mono text-meta text-ab-text">checkout</span>
+          <span class="flex items-center gap-1 text-meta">
+            <Icon name="carbon:arrow-up" width="14" height="14" aria-hidden="true" />2<span class="sr-only"> commits to push</span>
+          </span>
+          <Icon name="carbon:renew" class="shrink-0 text-ab-text" width="15" height="15" aria-hidden="true" />
         </div>
-      ))}
+        <div class="px-3" aria-hidden="true">
+          <div class="text-meta text-ab-text2">Commit message</div>
+          <div class="mt-1.5 h-12 border-b border-ab-line-strong bg-ab-surface"></div>
+          <div class="mt-2 flex h-8 items-center gap-px text-row text-white">
+            <span class="flex h-full flex-1 items-center justify-between bg-ab-btn px-3">Commit <span>{staged.length}</span></span>
+            <span class="grid h-full w-8 place-items-center bg-ab-btn"><Icon name="carbon:chevron-down" width="14" height="14" /></span>
+          </div>
+        </div>
+
+        {groups.map((g) => (
+          <>
+            <div class="mt-2 flex h-8 items-center gap-2 px-3 text-meta text-ab-text2">
+              <Icon name="carbon:chevron-down" class="shrink-0" width="14" height="14" aria-hidden="true" />
+              <span class="font-semibold">{g.label}</span>
+              <span>{g.files.length}</span>
+              <span class="ml-auto flex gap-3 text-ab-text" aria-hidden="true">
+                {g.actions.map((a) => <Icon name={a} width="15" height="15" />)}
+              </span>
+            </div>
+            <ul>
+              {g.files.map((f) => (
+                <li class={`flex h-7 items-center gap-2 px-3 text-row ${f.active ? "bg-ab-selected" : ""}`}>
+                  <span class={`w-3.5 shrink-0 text-center font-ab-mono text-meta font-semibold ${letter[f.status]}`} aria-hidden="true">{f.status}</span>
+                  <span class="sr-only">{WORD[f.status]}</span>
+                  <span class="min-w-0 truncate">{f.name} <span class="text-meta text-ab-text2">{f.dir}</span></span>
+                  <span class="ml-auto shrink-0 font-ab-mono text-marker tracking-tight">
+                    <span class="text-ab-ok-ink">+{f.add}</span>{f.del > 0 && <span class="ml-1 text-ab-err-ink">−{f.del}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))}
+
+        <div class="mt-auto pb-6 pt-4">
+          <div class="flex h-8 items-center gap-2 px-3 text-meta text-ab-text2">
+            <Icon name="carbon:chevron-down" class="shrink-0" width="14" height="14" aria-hidden="true" />
+            <span class="font-semibold">History</span>
+          </div>
+          <ul>
+            {history.map((h) => (
+              <li class="flex h-7 items-center gap-2 pl-[2.125rem] pr-3 text-row">
+                <span class="min-w-0 flex-1 truncate">{h.subject}</span>
+                <span class="shrink-0 text-meta text-ab-text2">{h.age}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div class="min-w-0 overflow-hidden">
+        <div class="flex h-9 items-center gap-2 border-b border-ab-line bg-ab-surface px-2.5 font-ab-mono text-meta">
+          <Icon name="carbon:arrow-left" class="appwin-git-back shrink-0" width="16" height="16" aria-hidden="true" />
+          <span class={`font-semibold ${letter[open.status]}`} aria-hidden="true">{open.status}</span>
+          <span class="min-w-0 truncate">{open.dir}/{open.name}</span>
+          <span class="ml-auto shrink-0">
+            <span class="text-ab-ok-ink">+{open.add}</span> <span class="text-ab-err-ink">−{open.del}</span>
+          </span>
+          <Icon name="carbon:document" class="ml-1 shrink-0" width="15" height="15" aria-hidden="true" />
+        </div>
+        <div class="font-ab-mono text-marker leading-5 tracking-normal">
+          <div class="whitespace-pre bg-ab-diff-hunk px-2.5 text-ab-syn-key">@@ -1,10 +1,25 @@</div>
+          {diff.map((l) => (
+            <div class={`flex whitespace-pre pl-2 ${l.sign ? rowTint[l.sign] : ""}`}>
+              <span class="w-4 shrink-0 text-right text-ab-text2">{l.old}</span>
+              <span class="w-5 shrink-0 text-right text-ab-text2">{l.new}</span>
+              <span class={`w-5 shrink-0 text-center ${l.sign === "+" ? "text-ab-ok-ink" : "text-ab-err-ink"}`}>{l.sign}</span>
+              <span>{paint(l.code).map((p) => (p.tone ? <span class={p.tone}>{p.text}</span> : p.text))}{" "}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   </div>
 </AppWindow>

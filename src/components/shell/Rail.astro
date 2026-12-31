@@ -1,113 +1,134 @@
 ---
 import { Icon } from "astro-icon/components";
 
-// The app's drawer, shared by every scene so the window keeps one left edge
+// The app's sidebar, shared by every scene so the window keeps one left edge
 // whatever pane is beside it.
 //
-// Structure is the app's: a `PROJECTS` label, then a BAND per machine with a
-// hairline above it, then that machine's projects at the SAME indent a local
-// project sits at (a machine is a container, not a third level of tree —
-// drawer_entry_row.dart), then its sessions. The local band carries no chevron
-// because there is nothing to disclose; a remote band does, because expanding
-// it is what opens that machine's control-plane socket.
+// Structure is the app's (app/lib/widgets/projects_drawer.dart): the nav, a
+// hairline, whatever needs you, then ONE list of sessions under date headings
+// with every online machine mixed into it. There is no machine grouping. A row
+// says where it runs with a two-letter tag, and only when its project is on more
+// than one machine; the button at the foot filters the list and never groups it.
 //
-// What is NOT here matters as much as what is. The real drawer carries no
-// per-row status colours, no counts and no branch sub-labels: a project is a
-// folder glyph and a name, a session is a hollow ring and a title. The only
-// colour in the column is on the bands — the liveness dot every machine has,
-// and the aggregate status dot a COLLAPSED machine shows when a session under
-// it needs a human. Session state otherwise belongs in the list and the panes,
-// where the app puts it.
-interface Entry {
-  /** A machine band, its projects, and the sessions under them, in that order. */
-  kind: "machine" | "project" | "session";
-  label: string;
+// The dot is the only status a row carries, so its meaning is spelled out for
+// assistive tech, and the tag's machine with it. Two things on screen are
+// counted from the rows rather than passed in, so they cannot disagree with
+// them: "Needs you" and the machine button's "running".
+//
+// The app also puts a plan tag on the account row. It is left out on purpose:
+// this site presents antgrid as free and open source. Its nav gains a fourth
+// row, Orchestrators, only where a machine can run one; the renders these scenes
+// are drawn from do not have it.
+const NAV = [
+  { label: "New session", icon: "carbon:add" },
+  { label: "Scheduler", icon: "carbon:calendar" },
+  { label: "Memory", icon: "carbon:idea" },
+] as const;
+
+const STATUS = {
+  attention: { label: "Needs you", dot: "bg-ab-attn animate-pulse-dot" },
+  working: { label: "Working", dot: "bg-ab-run" },
+  done: { label: "Done", dot: "border border-ab-idle" },
+} as const;
+
+interface Session {
+  name: string;
+  project: string;
+  status: keyof typeof STATUS;
+  /** Only where the project is on several machines: its tag, and its name. */
+  machine?: { code: string; host: string };
   active?: boolean;
-  /** Machine only: this machine. No chevron — its projects are already listed. */
-  local?: boolean;
-  /** Machine only: its projects are not listed below it. */
-  collapsed?: boolean;
-  /** Machine only, and only while collapsed: a session under it needs a human. */
-  attention?: boolean;
 }
 interface Props {
-  entries: Entry[];
-  /** The account row pinned to the drawer's foot. Omit where it would contradict
-      the scene — a fleet spanning machines is signed in by definition. */
-  footer?: boolean;
-  class?: string;
+  /** The nav row of the page on screen. None while a session is open. */
+  page?: (typeof NAV)[number]["label"];
+  groups: { label: string; sessions: Session[] }[];
 }
 
-const { entries, footer = true, class: cls = "" } = Astro.props;
+const { page, groups } = Astro.props;
+const all = groups.flatMap((g) => g.sessions);
+const needs = all.filter((s) => s.status === "attention");
+const running = all.filter((s) => s.status === "working").length;
+
+const current = "bg-ab-selected text-ab-text shadow-[inset_3px_0_0_var(--color-ab-interactive)]";
 ---
-<div class={`appwin-rail flex min-w-0 flex-col border-r border-ab-line bg-ab-deep py-2.5 ${cls}`}>
-  <div class="px-2.5">
-    <div class="flex items-center justify-center gap-1.5 rounded-md border border-ab-line-strong py-1.5 text-row text-ab-text2">
-      <Icon name="tabler:plus" class="shrink-0" width="13" height="13" aria-hidden="true" />
-      New Session
-    </div>
+<div class="appwin-rail min-w-0 flex-col border-ab-line-soft sm:border-r">
+  <div class="pt-2">
+    {NAV.map((n) => (
+      <div class={`flex h-8 items-center gap-2 px-3.5 text-row font-semibold ${n.label === page ? current : "text-ab-text2"}`}>
+        <Icon name={n.icon} class="shrink-0" width="16" height="16" aria-hidden="true" />
+        {n.label}
+      </div>
+    ))}
+  </div>
+  <div class="mx-3.5 my-2 h-px shrink-0 bg-ab-line-soft"></div>
+
+  {needs.length > 0 && (
+    <>
+      <div class="flex h-7 items-center px-3.5 text-meta">Needs you · {needs.length}</div>
+      <ul class="pb-2">
+        {needs.map((s) => (
+          <li class="flex h-7 items-center gap-2 px-3.5">
+            <span class="flex w-4 shrink-0 justify-center" aria-hidden="true"><span class={`size-2 rounded-full ${STATUS.attention.dot}`}></span></span>
+            <span class="min-w-0 flex-1 truncate text-row font-semibold text-ab-text2">{s.name}</span>
+            {/* The session's name is the point of this row, so between the widths
+                where the column is narrow the project gives way to it. */}
+            <span class="shrink-0 text-meta text-ab-mute sm:hidden min-[75rem]:inline">{s.project}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+
+  <div class="flex h-7 items-center justify-between px-3.5 text-meta text-ab-text2">
+    Sessions
+    <Icon name="carbon:list-bulleted" class="shrink-0 text-ab-text" width="16" height="16" aria-hidden="true" />
   </div>
 
-  <div class="flex items-center gap-2 px-3 pb-1 pt-3.5">
-    <span class="text-marker font-semibold uppercase tracking-[0.13em] text-ab-mute">Projects</span>
-    <span class="flex-1"></span>
-    <Icon name="tabler:refresh" class="text-ab-dim" width="11" height="11" aria-hidden="true" />
-  </div>
-
-  {entries.map((e, i) => (
-    e.kind === "machine" ? (
-      <div class="px-3">
-        {/* No rule on the first band — the PROJECTS label above it is the
-            separator the app relies on there. */}
-        {i > 0 && <div class="mb-1 mt-2 h-px bg-ab-line"></div>}
-        <div class="flex items-center gap-1 py-0.5">
-          <span class="min-w-0 truncate text-marker font-semibold tracking-[0.02em] text-ab-mute">{e.label}</span>
-          {!e.local && (
-            <Icon
-              name={e.collapsed ? "tabler:chevron-right" : "tabler:chevron-down"}
-              class="shrink-0 text-ab-dim"
-              width="11"
-              height="11"
-              aria-hidden="true"
-            />
-          )}
-          <span class="flex-1"></span>
-          {e.collapsed && e.attention && <span class="size-1.5 shrink-0 rounded-full bg-ab-attn"></span>}
-          <span class="size-1.5 shrink-0 rounded-full bg-ab-run"></span>
-        </div>
-      </div>
-    ) : e.kind === "project" ? (
-      <div class="flex items-center gap-2 px-3 py-1 text-row text-ab-text2">
-        <Icon name="tabler:folder" class="shrink-0 text-ab-dim" width="12" height="12" aria-hidden="true" />
-        <span class="min-w-0 flex-1 truncate">{e.label}</span>
-      </div>
-    ) : (
-      <div class="px-2">
-        <div
-          class={`flex items-center gap-2 rounded-md py-1 pl-3.5 pr-2 ${
-            e.active ? "bg-ab-selected font-medium text-ab-text" : "text-ab-text2"
-          }`}
-        >
-          <span class="size-1.5 shrink-0 rounded-full border border-ab-mute"></span>
-          <span class="min-w-0 flex-1 truncate text-row">{e.label}</span>
-        </div>
-      </div>
-    )
+  {groups.map((g) => (
+    <>
+      <div class="flex h-7 items-center px-3.5 pt-1 text-meta text-ab-text2">{g.label}</div>
+      <ul>
+        {g.sessions.map((s) => (
+          <li class={`flex gap-2 px-3.5 py-1 ${s.active ? current : ""}`}>
+            <span class="flex h-[1.125rem] w-4 shrink-0 items-center justify-center" aria-hidden="true">
+              <span class={`size-2 rounded-full ${STATUS[s.status].dot}`}></span>
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-row leading-[1.125rem] text-ab-text">{s.name}</span>
+              <span class="flex items-center gap-1.5 text-meta leading-[1.125rem] text-ab-text2">
+                {s.project}
+                {s.machine && (
+                  <>
+                    <span class="rounded-full bg-ab-tag px-1.5 text-marker leading-4 text-ab-text" aria-hidden="true">{s.machine.code}</span>
+                    <span class="sr-only">on {s.machine.host}</span>
+                  </>
+                )}
+                <span class="sr-only">({STATUS[s.status].label})</span>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
   ))}
 
-  <slot />
-
-  {/* The account row pins to the bottom of the real drawer, same as here: the
-      grid stretches this column to match its taller siblings (agent pane,
-      context pane), so `mt-auto` sends the row to that stretched edge instead
-      of leaving it stranded a few rows below the list. */}
-  {footer && (
-  <div class="mt-auto border-t border-ab-line pt-2.5">
-    <div class="flex items-center gap-2 px-3 py-0.5 text-row text-ab-mute">
-      <Icon name="tabler:login" class="shrink-0 text-ab-dim" width="12" height="12" aria-hidden="true" />
-      <span class="min-w-0 flex-1 truncate">Sign in</span>
-      <Icon name="tabler:chevron-right" class="shrink-0 text-ab-dim" width="12" height="12" aria-hidden="true" />
+  {/* Pinned to the foot of the real sidebar, same as here: the grid stretches
+      this column to its taller siblings, so `mt-auto` sends the pair to that
+      stretched edge instead of leaving it stranded below the list. */}
+  <div class="mt-auto pt-4">
+    <div class="mx-3.5 mb-2 flex items-center gap-2 border border-ab-line-strong px-2 py-1">
+      <Icon name="carbon:screen" class="shrink-0" width="16" height="16" aria-hidden="true" />
+      <span class="min-w-0 flex-1">
+        <span class="block truncate text-row leading-[1.125rem]">All online machines</span>
+        <span class="block truncate text-meta leading-4 text-ab-text2">3 online · {running ? `${running} running` : "idle"}</span>
+      </span>
+      <Icon name="carbon:chevron-down" class="shrink-0" width="14" height="14" aria-hidden="true" />
+    </div>
+    <div class="flex h-9 items-center gap-2 border-t border-ab-line-soft px-3.5 text-row text-ab-text2">
+      <Icon name="carbon:user" class="shrink-0" width="16" height="16" aria-hidden="true" />
+      <span class="min-w-0 flex-1 truncate">you@example.com</span>
+      <Icon name="carbon:chevron-up" class="shrink-0" width="14" height="14" aria-hidden="true" />
     </div>
   </div>
-  )}
 </div>

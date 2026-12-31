@@ -118,9 +118,11 @@ test("the nav marks Blog on an article, not only on the index", async ({ page })
 
   // Whatever is published today, rather than a slug pinned here: the post this
   // was written against will not be the newest one for long.
-  const article = await page.locator('main a[href^="/blog/"]').first().getAttribute("href");
-  expect(article, "no published article to follow").toBeTruthy();
-  await page.goto(article!);
+  // With nothing published there is no article to follow, and the index above is
+  // all there is to check; blog-production.spec.ts covers the empty page itself.
+  const articles = page.locator('main a[href^="/blog/"]');
+  test.skip((await articles.count()) === 0, "no published article to follow");
+  await page.goto((await articles.first().getAttribute("href"))!);
   await expect(nav.getByRole("link", { name: "Blog" })).toHaveAttribute("aria-current", "page");
   await expect(nav.locator("[aria-current='page']")).toHaveCount(1);
 });

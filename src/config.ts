@@ -42,11 +42,11 @@ export const links = {
   // Start free lands on the download page, not app sign-in — the desktop app is
   // the product entry point; account sign-in stays on links.signIn.
   startFree: "/download",
-  // #handler, not #fleet. Phases.astro sits ABOVE Fleet.astro on the home page,
-  // so a "Features" link aimed at the fleet view opened one section PAST the only
-  // feature anyone pays for. Anchor hrefs are excluded from the dead-link sweep in
-  // home.spec.ts, so the id this depends on is pinned in contracts.spec.ts instead.
-  features: "/#handler",
+  // #orchestrator, not #fleet. Phases.astro sits ABOVE Fleet.astro on the home
+  // page, so a "Features" link aimed at the fleet view opened one section PAST the
+  // feature the page leads with. Anchor hrefs are excluded from the dead-link sweep
+  // in home.spec.ts, so the id this depends on is pinned in contracts.spec.ts instead.
+  features: "/#orchestrator",
   // A path, not the home page's #download band. A fragment is absent from the
   // HTTP request-target grammar (RFC 9112 §3.2.1) — it never reaches a server,
   // so no log, CDN or analytics tool can record one, and Google's URL-structure

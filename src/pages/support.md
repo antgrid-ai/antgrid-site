@@ -15,7 +15,7 @@ Need a hand? Email **[contact@radhaai.com](mailto:contact@radhaai.com)** and we'
 
 Antgrid lets you run AI coding agents such as **Claude Code**, **Codex**, and **Cursor** on your own computer, then monitor and control them from your phone, tablet, or desktop over an end-to-end encrypted connection. You can view terminal output, browse files and send instructions.
 
-Antgrid's **Handler** feature takes on the follow-ups for long-running coding tasks. Start with your agent and do as much as you want together. When you're ready to step away, tell Handler what's left, how to proceed and when to ask you. It checks the agent's responses against your instructions and asks for missing evidence. It notifies you when it needs your input or reaches a checkpoint you've set. Review its decisions; its judgement can be wrong. [Try a small handoff first](/get-started#handler).
+Each project can also have an **orchestrator**: a Claude Code or Codex agent you talk to. It turns what you ask for into tasks, starts an agent for each and checks every goal against that agent's report. It asks the agent for missing proof, and asks you when a decision is yours. It goes by what the agents report and its judgement can be wrong, so review the work before you merge. [Try it on a small list first](/get-started#orchestrator).
 
 ## Supported platforms
 
@@ -46,7 +46,7 @@ Antgrid supports five sign-in options:
 
 ## Cost
 
-**Antgrid is free and open source.** Every feature is included, Handler and phone access alike, with no card required. Antgrid never sits between you and your model provider, so your provider's usage charges or limits still apply.
+**Antgrid is free and open source.** Every feature is included, the orchestrator and phone access alike, with no card required. Antgrid never sits between you and your model provider, so your provider's usage charges or limits still apply.
 
 ## Troubleshooting
 
@@ -64,7 +64,7 @@ Confirm notifications are enabled for Antgrid in your device settings, and that 
 
 ## Privacy and security
 
-All traffic between your agent and your devices is **end-to-end encrypted** (QUIC with TLS 1.3 between your own devices). Our central relay carries only presence, revocation and notifications. When your devices can't connect directly, our packet relay forwards the already-encrypted traffic. Neither ever sees your source code, terminal output, prompts, or files. Antgrid also does **not** send your code or prompts to any AI provider; your agents connect to their providers directly, under your own accounts and API keys. For full details, see our [Privacy Policy](/privacy).
+All traffic between your agent and your devices is **end-to-end encrypted** (QUIC with TLS 1.3 between your own devices). Our central relay carries only presence, revocation, notifications and encrypted messages between agents on your machines. When your devices can't connect directly, our packet relay forwards the already-encrypted traffic. Neither can read your source code, terminal output, prompts, or files. Antgrid also does **not** send your code or prompts to any AI provider; your agents connect to their providers directly, under your own accounts and API keys. For full details, see our [Privacy Policy](/privacy).
 
 ## Delete your account and data
 

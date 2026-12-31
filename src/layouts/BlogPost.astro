@@ -18,7 +18,7 @@ const structuredData = {
   author: { "@type": "Person", name: data.author },
   publisher: { "@type": "Organization", name: "Antgrid", url: SITE_URL },
   mainEntityOfPage: new URL(postPath(post), SITE_URL).href,
-  image: new URL(data.ogImage ?? "/og/control-plane.png", SITE_URL).href,
+  image: new URL(data.ogImage ?? "/og/orchestrator.png", SITE_URL).href,
 };
 ---
 <Base title={`${data.title} | antgrid`} description={data.description} path={postPath(post)} ogImage={data.ogImage} ogImageAlt={data.ogImageAlt} article={{ publishedAt: data.publishedAt.toISOString(), updatedAt: data.updatedAt?.toISOString(), author: data.author }} rss>

@@ -1,7 +1,6 @@
 // Plain .mjs on plain node: Playwright's chromium.launch() hangs under Bun on
 // Windows, and .ts under node needs 22.6+ type stripping — this needs neither.
-// Run it against `astro preview`; the dev server's HMR socket never lets
-// "networkidle" settle.
+// Runs against `astro preview` or `astro dev`; set OG_URL when the port differs.
 import { chromium } from "@playwright/test";
 
 const url = process.env.OG_URL ?? "http://localhost:4321/og-card";
@@ -12,14 +11,15 @@ const page = await browser.newPage({
   viewport: { width: 1200, height: 630 },
   colorScheme: "dark",
 });
-await page.goto(url, { waitUntil: "networkidle" });
+// "load", not "networkidle": the dev server's HMR socket can keep the latter
+// from settling, and the page has no script whose work is worth waiting for.
+await page.goto(url, { waitUntil: "load" });
 // Settle the self-hosted webfonts so the shot never captures fallback metrics.
 await page.evaluate(() => document.fonts.ready);
-// animations: "disabled" or the shot is not reproducible -- the readout's
-// "watching" dot pulses forever, so two runs of an unchanged card differ by a few
-// bytes and every recut lands as a noisy binary diff.
-await page
-  .locator("#og")
-  .screenshot({ path: "public/og/control-plane.png", animations: "disabled" });
+// The dev server floats its toolbar over the bottom of every page it serves.
+await page.locator("#og").screenshot({
+  path: "public/og/orchestrator.png",
+  style: "astro-dev-toolbar { display: none !important; }",
+});
 await browser.close();
-console.log("wrote public/og/control-plane.png");
+console.log("wrote public/og/orchestrator.png");

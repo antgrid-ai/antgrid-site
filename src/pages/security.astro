@@ -31,12 +31,19 @@ const relayHolds = [
   { it: "Connect time and last-seen time", why: "per open connection" },
   { it: "Which of your devices are online", why: "and it tells your other live connections" },
   { it: "Push routing", why: "the destination token and provider transit the relay" },
+  { it: "The envelope of each agent message", why: "the sending and receiving device ids, a message id, its size, its timing and whether it was accepted" },
   { it: "Device ids in operational logs", why: "a ping timeout names the device it dropped" },
 ];
 
-const relayNeverHolds = [
-  { it: "Message payloads", why: "they never touch the central relay — they travel over QUIC/TLS between your devices" },
-  { it: "The stream envelope inside them", why: "including stream ids" },
+// "Never readable", not "never at the relay": agent messages do pass through the
+// central relay, sealed, and wait there. Traced at antgrid v1.20817.1052 in
+// relay/src/{server,bus-queue}.ts, bridge/src/session-bus/seal.ts and
+// packages/antgrid-wire/src/bus-protocol.ts (the 6 hours is BUS_MAX_TTL_MS, a
+// ceiling the relay's own config can lower).
+const relayNeverReads = [
+  { it: "Session traffic", why: "it never touches the central relay: it travels over QUIC/TLS between your devices" },
+  { it: "The text of an agent message", why: "it passes through sealed to the receiving machine" },
+  { it: "The stream envelope inside session traffic", why: "including stream ids" },
   { it: "Project names and project ids", why: "" },
   { it: "File paths and file contents", why: "" },
   { it: "Terminal output", why: "" },
@@ -145,7 +152,7 @@ const sources = [
           <div class="mb-5 border-l-2 border-edge-emph pl-4">
             <p class="mb-1.5 font-mono text-marker uppercase tracking-[0.14em] text-faint">Scope</p>
             <p class="max-w-xl text-note leading-relaxed text-muted2">
-              This covers app-to-machine traffic that crosses the network. The desktop app driving the machine it is running on does not use this channel at all: it talks to its own bridge over a loopback socket on 127.0.0.1, authenticated by a per-process token compared in constant time. That traffic never leaves the machine. The file carrying that token is written owner-only on POSIX, as are the machine's device inventory, its phone list, its remote-access switch and its session records.
+              This covers app-to-machine traffic that crosses the network. The desktop app driving the machine it is running on does not use this channel at all: it talks to its own bridge over a loopback socket on 127.0.0.1, authenticated by a per-process token compared in constant time. That traffic never leaves the machine. Messages between agents on different machines take another route, described under "Agent messages" below. The file carrying that token is written owner-only on POSIX, as are the machine's device inventory, its phone list, its remote-access switch and its session records.
             </p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -163,7 +170,7 @@ const sources = [
         <Eyebrow class="mb-5">The relay</Eyebrow>
         <h2 class="mb-5 max-w-3xl font-display text-title font-semibold text-ink">What the relay does see.</h2>
         <p class="mb-8 max-w-2xl text-lede text-muted">
-          Zero-knowledge is a claim about content, and only about content. Everything the central relay needs in cleartext to admit a socket and route a frame, it has. Here is that list in full, beside the list of what it never holds — the Iroh relay that forwards payload traffic when a direct path is unavailable is a separate hop again: it sees the two endpoint ids of a connection and the size and timing of its already-TLS-encrypted QUIC packets, never their content.
+          Zero-knowledge is a claim about content, and only about content. Everything the central relay needs in cleartext to admit a socket and route a frame, it has. Here is that list in full, beside the list of what it can never read — the Iroh relay that forwards payload traffic when a direct path is unavailable is a separate hop again: it sees the two endpoint ids of a connection and the size and timing of its already-TLS-encrypted QUIC packets, never their content.
         </p>
 
         <div class="grid items-start gap-3.5 md:grid-cols-2">
@@ -178,9 +185,9 @@ const sources = [
             </ul>
           </Readout>
 
-          <Readout source="never at the relay" state="sealed" label="ciphertext" tone="well">
+          <Readout source="never readable at the relay" state="sealed" label="ciphertext" tone="well">
             <ul class="flex flex-col gap-2 p-4 md:p-5">
-              {relayNeverHolds.map((r) => (
+              {relayNeverReads.map((r) => (
                 <li class="border-b border-edge-inner pb-2 last:border-0 last:pb-0">
                   <span class="font-mono text-row text-ink2">{r.it}</span>
                   {r.why && <span class="ml-1.5 font-mono text-marker text-muted2">{r.why}</span>}
@@ -190,7 +197,7 @@ const sources = [
             <Fragment slot="foot">
               <span class="flex items-start gap-2">
                 <Icon name="tabler:database-off" class="mt-0.5 shrink-0 text-faint" width="13" height="13" />
-                <span>no database, no file, no queue anywhere in the relay — an entry exists only while a socket is open</span>
+                <span>no database and no file anywhere in the relay: sealed agent messages wait in memory only</span>
               </span>
             </Fragment>
           </Readout>
@@ -200,13 +207,19 @@ const sources = [
           <div>
             <h3 class="mb-2 text-kicker font-medium text-ink">Routing</h3>
             <p class="max-w-xl text-note leading-relaxed text-muted">
-              The central relay routes no payload between your devices at all. Once a socket is admitted it accepts only control messages — presence, policy and revocation, heartbeats and push delivery — and closes any socket that sends it a binary payload frame. Presence is announced only to other live connections on your own account.
+              The central relay carries none of your session traffic: no terminal output, files or prompts. Once a socket is admitted it accepts only control messages (presence, policy and revocation, heartbeats, push delivery and sealed agent messages) and closes any socket that sends it a binary payload frame. Presence is announced only to other live connections on your own account.
+            </p>
+          </div>
+          <div>
+            <h3 class="mb-2 text-kicker font-medium text-ink">Agent messages</h3>
+            <p class="max-w-xl text-note leading-relaxed text-muted">
+              When an agent on one of your machines sends a message or request to another machine, it goes through the central relay. The sending machine seals it to the receiving machine's own key (ephemeral X25519, HKDF, AES-256-GCM) and signs it, so the relay can't read it. The relay holds it in memory until the receiving machine confirms it, or drops it after 6 hours at most. The limit: that key is long-lived, so someone who recorded these sealed messages and later stole it from the machine could read them.
             </p>
           </div>
           <div>
             <h3 class="mb-2 text-kicker font-medium text-ink">Admission</h3>
             <p class="max-w-xl text-note leading-relaxed text-muted">
-              Every connection is admitted by a single signed hello frame, verified in a fixed order: schema, clock window, Ed25519 signature over a body that binds the relay hostname, replay cache, licence, then connection arbitration. Nothing is queued for a device that is not connected.
+              Every connection is admitted by a single signed hello frame, verified in a fixed order: schema, clock window, Ed25519 signature over a body that binds the relay hostname, replay cache, licence, then connection arbitration. Agent messages are the only thing held for a machine that is not connected.
             </p>
           </div>
           <div>
@@ -218,7 +231,7 @@ const sources = [
           <div>
             <h3 class="mb-2 text-kicker font-medium text-ink">What we are still trusted with</h3>
             <p class="max-w-xl text-note leading-relaxed text-muted">
-              This design takes the relay out of the trust boundary. It does not take our account service out of it. A relay operator cannot forge the Ed25519 signature that authenticates a device's central hello, and cannot make itself an endpoint your bridge admits — but your bridge and your phone each learn which endpoint IDs to trust for each other from your account's device inventory, served by app.antgrid.ai. A compromised account service could hand one of them a wrong endpoint to trust. The relay is not trusted with identity. The account service is.
+              This design takes the relay out of the trust boundary. It does not take our account service out of it. A relay operator cannot forge the Ed25519 signature that authenticates a device's central hello, and cannot make itself an endpoint your bridge admits — but your bridge and your phone each learn which endpoint IDs to trust for each other from your account's device inventory, served by app.antgrid.ai. A compromised account service could hand one of them a wrong endpoint to trust. The keys that seal agent messages come from the same inventory, so the same limit applies to them. The relay is not trusted with identity. The account service is.
             </p>
           </div>
         </div>
@@ -308,21 +321,24 @@ const sources = [
 
         <div class="grid items-start gap-3.5 md:grid-cols-2">
           <div class="rounded-lg border border-edge bg-panel p-5">
-            <h3 class="mb-2 text-kicker font-medium text-ink">Handler runs your agent again</h3>
+            {/* Both cards traced in antgrid@v1.20817.1052: bridge/src/lead/commands/
+                {workers,tasks}.ts, bridge/src/agents/{headless,title-generate}.ts,
+                bridge/src/safety/{destructive-floor,outbound-pipeline}.ts. */}
+            <h3 class="mb-2 text-kicker font-medium text-ink">Some agent runs start without you</h3>
             <p class="mb-3 text-note leading-relaxed text-muted">
-              When you arm Handler on a session, it runs the agent you already picked for that session headlessly and restricted over that working tree — with a proven read-only tool set where the agent offers one, and with the agent's own restricted mode, and no transcript handed to it, where that restriction is configuration rather than a flag we can verify. So working-tree content and transcript excerpts reach the vendor you already chose, on your own account, without a fresh action from you for each call.
+              If you open the orchestrator, it runs on Claude Code or Codex, whichever you pick. Once a task starts, it launches and messages worker agents without a fresh action from you for each call. It chooses Claude Code or Codex for each worker, so project content can reach either vendor if you have both installed.
             </p>
             <p class="text-note leading-relaxed text-muted2">
-              It never borrows a different vendor's agent to supervise a session unless you pick one yourself, and those runs are kept out of your own session history.
+              To name a session you haven't named, antgrid can run that session's own agent on a request or excerpt of up to 4,000 characters, from a scratch folder outside your project. For an Antigravity session, the opening request can go to another agent you have installed, Claude Code first, on that agent's account. There is no setting to turn session naming off.
             </p>
           </div>
           <div class="rounded-lg border border-edge bg-panel p-5">
             <h3 class="mb-2 text-kicker font-medium text-ink">antgrid does not sandbox your agent</h3>
             <p class="mb-3 text-note leading-relaxed text-muted">
-              An agent runs with your environment and your permissions, and an agent you have configured to skip approvals will skip them. Handler's destructive-path floor is an advisory floor, not a sandbox.
+              An agent runs as you, with your environment, and one set to skip approvals will skip them. Any sandbox is the agent's own, such as Codex's. The orchestrator's destructive-command check reads the messages it sends to workers, not the commands they run, and holds a message for your approval only if it matches a short list, such as formatting a disk.
             </p>
             <p class="text-note leading-relaxed text-muted2">
-              In an isolated session, the branch's own setup steps run as shell lines — the same trust class as the commands you run yourself. Escapes out of the checkout path are refused, but the commands themselves are branch content.
+              In an isolated session, the branch's own setup steps run as shell lines, like the commands you run yourself. A copy path or working folder written to point outside the project is refused. That checks the path as written; it is not a sandbox, and the commands themselves are branch content.
             </p>
           </div>
         </div>

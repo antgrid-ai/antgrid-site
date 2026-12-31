@@ -502,16 +502,16 @@ test("every in-page anchor the nav and footer offer has a section to land on", a
   }
 });
 
-// Features has to open on the paid feature. Handler is the only thing anyone pays
-// for and its section sits ABOVE the fleet view, so aiming this at #fleet scrolled
-// the reader straight past it — a revenue link that resolved fine and pointed at
-// the wrong thing, which is why it is pinned by target here rather than by wording.
-test("Features opens the section that sells Handler", async ({ page }) => {
+// Features has to open on the feature the page leads with. The orchestrator's
+// section sits ABOVE the fleet view, so aiming this at #fleet scrolled the reader
+// straight past it: a link that resolved fine and pointed at the wrong thing,
+// which is why it is pinned by target here rather than by wording.
+test("Features opens the orchestrator section", async ({ page }) => {
   await page.goto("/");
   const features = page.getByRole("link", { name: /^Features$/ });
   expect(await features.count(), "no Features link").toBeGreaterThan(0);
   for (let i = 0; i < (await features.count()); i++) {
-    await expect(features.nth(i)).toHaveAttribute("href", "/#handler");
+    await expect(features.nth(i)).toHaveAttribute("href", "/#orchestrator");
   }
 });
 

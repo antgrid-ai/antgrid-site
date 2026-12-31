@@ -7,6 +7,8 @@ test("production blog is discoverable and handles an empty collection", async ({
   await expect(page.locator("body > footer").getByRole("link", { name: "Blog", exact: true })).toHaveAttribute("href", "/blog");
   if (await page.locator(".blog-empty").count()) {
     await expect(page.locator(".blog-empty")).toHaveText("Articles are on the way.");
-    await expect(page.locator("header nav").getByRole("link", { name: "Blog", exact: true })).toHaveCount(0);
+    // Nav.astro lists Blog whatever is behind it, on purpose. includeHidden
+    // because the bar is display:none on a phone.
+    await expect(page.locator("header nav").getByRole("link", { name: "Blog", exact: true, includeHidden: true }).first()).toHaveAttribute("href", "/blog");
   }
 });

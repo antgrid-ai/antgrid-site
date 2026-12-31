@@ -5,7 +5,7 @@ import sitemap from "@astrojs/sitemap";
 import blogMarkdown from "./scripts/blog-markdown.mjs";
 import { satteri } from "@astrojs/markdown-satteri";
 
-// The local provider pointed at the installed @fontsource-variable packages,
+// The local provider pointed at the installed @fontsource packages,
 // not fontProviders.fontsource(): the hosted provider fetches at build time, so
 // a cold CI build would need network and the exact bytes could move under us
 // between releases. Reading the npm packages keeps the fonts lockfile-pinned and
@@ -40,6 +40,15 @@ const variant = (pkg, file, weight, stretch) => ({
   src: [`./node_modules/@fontsource-variable/${pkg}/files/${file}`],
 });
 
+// IBM Plex, the app's own face, ships as one file per weight. The drawn window
+// uses two of them.
+const plex = (pkg) =>
+  ["400", "600"].map((weight) => ({
+    weight,
+    style: "normal",
+    src: [`./node_modules/@fontsource/${pkg}/files/${pkg}-latin-${weight}-normal.woff2`],
+  }));
+
 const fonts = [
   // "system-ui", not "sans-serif": it expands to five faces rather than one, so each
   // platform metric-matches its own UI font (Segoe UI here, BlinkMacSystemFont on
@@ -70,13 +79,30 @@ const fonts = [
   // thin typewriter face standing in for JetBrains Mono was the harshest swap on
   // the page. Trading it for an unmatched Consolas/SF Mono — right texture, width
   // off by a hair — is the better deal at the sizes mono appears here (eyebrow,
-  // beta pill, ProofCard labels); measured CLS across the swap is 0.003.
+  // beta pill, the drawn terminal); measured CLS across the swap is 0.003.
   {
     provider: fontProviders.local(),
     name: "JetBrains Mono Variable",
     cssVariable: "--font-jetbrains",
     fallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "DejaVu Sans Mono"],
     options: { variants: [variant("jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800")] },
+  },
+  // The next two are for the drawn app window only (--font-ab-* in global.css),
+  // so Base.astro declares them without preload: a page that draws no window
+  // never requests them. Fallbacks follow the two rules above.
+  {
+    provider: fontProviders.local(),
+    name: "IBM Plex Sans",
+    cssVariable: "--font-plex-sans",
+    fallbacks: ["Segoe UI", "Helvetica Neue", "Arial", "system-ui"],
+    options: { variants: plex("ibm-plex-sans") },
+  },
+  {
+    provider: fontProviders.local(),
+    name: "IBM Plex Mono",
+    cssVariable: "--font-plex-mono",
+    fallbacks: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "DejaVu Sans Mono"],
+    options: { variants: plex("ibm-plex-mono") },
   },
 ];
 
@@ -96,13 +122,51 @@ export default defineConfig({
     // simple-icons is named explicitly because astro-icon otherwise assigns an
     // installed collection `["*"]` and inlines the whole pack into the build's
     // virtual module — 3,700 icons and ~4.7MB of source, to draw five brand
-    // marks in Compat.astro. (Claude Code and Mistral AI moved to src/icons/
-    // with a tightened viewBox — the simple-icons originals letterbox short of
-    // the full 24x24, so they render smaller than their siblings.) Collections
-    // left unnamed (tabler) keep `*`.
+    // marks in Compat.astro and the Claude one the app window shows. (Claude
+    // Code and Mistral AI moved to src/icons/ with a tightened viewBox — the
+    // simple-icons originals letterbox short of the full 24x24, so they render
+    // smaller than their siblings.) carbon, the app's own set, is named for the
+    // same reason: 2,800 icons for the handful inside the drawn window
+    // (src/components/shell/). Collections left unnamed (tabler) keep `*`.
     icon({
       include: {
+        carbon: [
+          "add",
+          "arrow-left",
+          "arrow-right",
+          "arrow-up",
+          "attachment",
+          "branch",
+          "calendar",
+          "cell-tower",
+          "chevron-down",
+          "chevron-left",
+          "chevron-right",
+          "chevron-up",
+          "close",
+          "document",
+          "folder",
+          "idea",
+          "list-bulleted",
+          "maximize",
+          "open-panel-filled-left",
+          "open-panel-filled-right",
+          "open-panel-left",
+          "open-panel-right",
+          "overflow-menu-vertical",
+          "renew",
+          "screen",
+          "search",
+          "send-alt",
+          "settings",
+          "subtract",
+          "terminal",
+          "undo",
+          "user",
+          "workspace",
+        ],
         "simple-icons": [
+          "claude",
           "openai",
           "opencode",
           "cursor",

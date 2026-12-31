@@ -1,0 +1,72 @@
+---
+import { Icon } from "astro-icon/components";
+
+// An excerpt of the app's orchestrator screen for the share image: the one
+// question it is asking, and its tasks with their states. It is the moment the
+// clip in Phases.astro holds as its poster, so the two must agree, and every
+// string is the app's own; "bun test: 3 pass, 0 fail" is the load-bearing one,
+// because a task is ready on its test output and not on an agent's word.
+//
+// Two departures from the screen, both for size. The image is read about 500px
+// wide in a feed, so type here is close to double the app's, and what is left
+// out went to pay for that. And the app files tasks under a heading per state;
+// three headings over three rows is six lines, so the state sits on the row.
+const options = [
+  { label: "Return an error" },
+  { label: "Redirect to the cart page", chosen: true },
+  { label: "Something else" },
+];
+const tasks = [
+  { title: "Empty cart at checkout", state: "Needs you" },
+  { title: "Security review of checkout", state: "Working" },
+  { title: "Add checkout validation", state: "Ready for review", proof: "bun test: 3 pass, 0 fail" },
+];
+---
+<div class="flex flex-col border-l border-ab-line-soft bg-ab-deep font-ab-sans text-[1.625rem] leading-[2.125rem] text-ab-text">
+  <div class="flex h-[4.5rem] shrink-0 items-center gap-4 border-b border-ab-line-soft px-9 text-ab-text2">
+    <Icon name="simple-icons:claude" width="30" height="30" />
+    <span>demo-shop / <span class="text-ab-text">Orchestrator</span></span>
+  </div>
+
+  <div class="flex flex-1 flex-col justify-between px-9 py-8">
+    <div class="border border-ab-line bg-ab-surface px-6 pt-5 pb-4">
+      <p class="font-semibold">The orchestrator asks</p>
+      <p class="mt-1.5">When the cart is empty, should checkout return an error or redirect to the cart page?</p>
+      <div class="mt-3">
+        {options.map((o) => (
+          <div class:list={["-mx-3 flex h-12 items-center gap-3.5 px-3", o.chosen && "bg-ab-selected"]}>
+            <span class="grid size-7 shrink-0 place-items-center rounded-full border-2 border-current">
+              {o.chosen && <span class="size-3.5 rounded-full bg-current"></span>}
+            </span>
+            {o.label}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      {tasks.map((t) => (
+        <div class="grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5">
+          {t.state === "Working" && <span class="size-4 justify-self-center rounded-full bg-ab-run"></span>}
+          {/* The two icons are carbon:warning-alt-filled and :checkmark-filled,
+              drawn here: astro.config.mjs ships only the Carbon icons the app
+              window uses. */}
+          {t.state === "Needs you" && (
+            <svg class="size-7 text-ab-attn" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="#161616" d="M14 11h4v16h-4z" />
+              <path fill="currentColor" d="M29 30H3a1 1 0 0 1-.887-1.461l13-25a1 1 0 0 1 1.774 0l13 25A1 1 0 0 1 29 30M14.875 12v9h2.25v-9ZM16 23a1.5 1.5 0 1 0 1.5 1.5A1.5 1.5 0 0 0 16 23" />
+            </svg>
+          )}
+          {t.proof && (
+            <svg class="size-7 text-ab-ok" viewBox="0 0 32 32" aria-hidden="true">
+              <path fill="currentColor" d="M16 2a14 14 0 1 0 14 14A14 14 0 0 0 16 2m-2 19.59l-5-5L10.59 15L14 18.41L21.41 11l1.596 1.586Z" />
+            </svg>
+          )}
+          <span class="font-semibold">{t.title}</span>
+          <span class="text-ab-text2">{t.state}</span>
+          {t.proof && <span class="col-start-2 text-ab-text2">{t.proof}</span>}
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

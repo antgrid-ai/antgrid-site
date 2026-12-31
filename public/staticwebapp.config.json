@@ -11,10 +11,11 @@
     { "route": "/download/started", "redirect": "/download", "statusCode": 301 },
     { "route": "/pricing", "redirect": "/", "statusCode": 302 },
     { "route": "/refunds", "redirect": "/terms", "statusCode": 302 },
+    { "route": "/blog/who-runs-the-sequence", "redirect": "/blog", "statusCode": 302 },
     { "route": "/download/started/*", "redirect": "/download", "statusCode": 301 },
     { "route": "/_astro/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "route": "/og/*", "headers": { "Cache-Control": "public, max-age=86400" } },
-    { "route": "/handler/*", "headers": { "Cache-Control": "public, max-age=86400" } }
+    { "route": "/orchestrator/*", "headers": { "Cache-Control": "public, max-age=86400" } }
   ],
   "mimeTypes": {
     ".txt": "text/plain",
